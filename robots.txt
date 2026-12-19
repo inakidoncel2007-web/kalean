@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /stats.html
+Disallow: /herramientas/
+
+Sitemap: https://kalean.es/sitemap.xml

@@ -1,0 +1,30 @@
+Texturas de Poly Haven (https://polyhaven.com) - licencia CC0 (dominio público, uso libre también comercial, sin atribución obligatoria).
+Optimizadas para Kalean (tamaño reducido, brillo/saturación ajustados; asfalto y aceras retocados para que no se note la repetición).
+
+asph_*  -> clean_asphalt          (Poly Haven)             calles con coches
+cob_*   -> cobblestone_floor_08   (Rob Tuytel)             adoquín del Casco Viejo
+pav_*   -> concrete_pavement      (Charlotte Baglioni)     aceras y plazas
+pla_*   -> painted_plaster_wall   (Amal Kumar)             fachadas de revoco
+pl4_*   -> plastered_wall_04      (Rob Tuytel)             fachadas de revoco / modernas
+ston_*  -> sandstone_blocks_05    (Rob Tuytel)             fachadas de sillería
+brk_*   -> brick_4                (Rob Tuytel)             fachadas de ladrillo
+roof_*  -> roof_09                (Rob Tuytel)             tejados de teja
+flat_*  -> gravel_concrete_03     (Charlotte Baglioni)     azoteas
+
+Sufijos: _d color (1024 px; _ds 512 px para el modo ligero), _n relieve (normal, OpenGL), _r rugosidad.
+
+Modelos 3D (../models.json): árboles (plátano, chopo, pino piñonero) y coche, creados para Kalean con Blender 5.3 (bpy),
+en versión completa (H) y ligera (L). Sin recursos de terceros.
+
+Ortofoto (orto_*.jpg): PNOA máxima actualidad, cedido por © Instituto Geográfico Nacional de España (www.ign.es / scne.es),
+licencia CC BY 4.0. Descargada del servicio TMS tms-pnoa-ma.idee.es, recortada a la zona del mapa y reducida
+(orto_global: todo el mapa; orto_centro: Casco Viejo, Ensanches y Ciudadela; _s = versión del modo ligero).
+Quiosco de la Plaza del Castillo: modelado para Kalean con Blender 5.3 (herramientas/blender_quiosco.py).
+
+Edificios (forma y número de plantas)
+- Catastro de Navarra · Registro de la Riqueza Territorial (Gobierno de Navarra), servicio INSPIRE de edificios
+  https://inspire.navarra.es/services/BU/wfs — datos abiertos de IDENA, reutilización libre citando la fuente.
+  Script: herramientas/catastro.py (combina el Catastro con OpenStreetMap: OSM da la silueta de los bloques
+  y los nombres; el Catastro da la planta de cada edificio y su altura real según el número de plantas).
+
+- tex/orto_norte, orto_este, orto_sur, orto_oeste (.jpg y _s.jpg): PNOA máxima actualidad © Instituto Geográfico Nacional (scne.es), CC BY 4.0, descargadas del servicio WMS del IGN el 13/12/2026.

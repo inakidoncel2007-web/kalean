@@ -1,0 +1,185 @@
+{
+ "nota": "Kalean Ahora. Solo contenido real con fuente. Fechas en hora de Pamplona. 'fin' es cuándo deja de mostrarse. tipo: evento | novedad | promo (promo = publicidad de un local, sale marcada como Promoción). 'no_hay': días concretos en que ese evento no abre.",
+ "items": [
+  {
+   "id": "feria-navidad-2026",
+   "tipo": "evento",
+   "cat": "navidad",
+   "emo": "🎄",
+   "t": "Feria de Navidad en la Plaza del Castillo",
+   "d": "Mercado navideño en pleno centro, con puestos y ambiente de Navidad.",
+   "ini": "2026-12-11T10:30",
+   "fin": "2027-01-06T14:00",
+   "hor": "De 10:30 a 14:00 y de 17:00 a 20:30. Cerrada el 25 de diciembre y el 1 de enero. El 6 de enero, solo por la mañana.",
+   "lugar": "Plaza del Castillo",
+   "lat": 42.8182,
+   "lon": -1.6431,
+   "fuente": {
+    "n": "Visit Navarra (Gobierno de Navarra)",
+    "url": "https://www.visitnavarra.es/es/w/navidad-en-pamplona"
+   },
+   "no_hay": [
+    "2026-12-25",
+    "2027-01-01"
+   ]
+  },
+  {
+   "id": "pista-hielo-2026",
+   "tipo": "evento",
+   "cat": "navidad",
+   "emo": "⛸️",
+   "t": "Pista de patinaje sobre hielo",
+   "d": "Pista de hielo en la Plaza del Castillo durante toda la Navidad.",
+   "ini": "2026-11-30T11:00",
+   "fin": "2027-01-06T22:00",
+   "hor": "De 11:00 a 15:00 y de 16:00 a 22:00. El 24 y el 31 de diciembre cierra a las 19:00. El 25 de diciembre y el 1 de enero abre a las 12:00.",
+   "lugar": "Plaza del Castillo",
+   "lat": 42.8186,
+   "lon": -1.6425,
+   "fuente": {
+    "n": "Visit Navarra (Gobierno de Navarra)",
+    "url": "https://www.visitnavarra.es/es/w/navidad-en-pamplona"
+   }
+  },
+  {
+   "id": "concierto-spolem-girls-2026",
+   "tipo": "evento",
+   "cat": "musica",
+   "emo": "🎤",
+   "t": "Concierto de Navidad: The Spolem Girls",
+   "d": "Concierto navideño del programa de Navidad del Ayuntamiento. Entrada libre hasta completar el aforo.",
+   "ini": "2026-12-15T20:00",
+   "fin": "2026-12-15T21:30",
+   "solo_inicio": true,
+   "hor": "Martes 15 de diciembre, 20:00. Gratis.",
+   "lugar": "Civivox Pompelo",
+   "lat": 42.8147,
+   "lon": -1.6365,
+   "fuente": {
+    "n": "Ayuntamiento de Pamplona",
+    "url": "https://www.pamplona.es/actualidad/eventos/navidad-concierto-spolem-girls"
+   }
+  },
+  {
+   "id": "concierto-duo-illarguium-2026",
+   "tipo": "evento",
+   "cat": "musica",
+   "emo": "🎻",
+   "t": "Concierto: Dúo Illarguium, «El sueño del pastor»",
+   "d": "Concierto de Navidad en la iglesia de San Saturnino. Entrada libre hasta completar el aforo.",
+   "ini": "2026-12-16T20:00",
+   "fin": "2026-12-16T21:30",
+   "solo_inicio": true,
+   "hor": "Miércoles 16 de diciembre, 20:00. Gratis.",
+   "lugar": "Parroquia de San Saturnino",
+   "lat": 42.8178,
+   "lon": -1.6448,
+   "fuente": {
+    "n": "Ayuntamiento de Pamplona",
+    "url": "https://www.pamplona.es/actualidad/eventos/navidad-concierto-duo-illarguium"
+   }
+  },
+  {
+   "id": "txikipamp-2026",
+   "tipo": "evento",
+   "cat": "familia",
+   "emo": "🧸",
+   "t": "Espacio Txikipamp",
+   "d": "Espacio de juego para familias con niños de hasta 12 años: talleres creativos, pintacaras y construcciones. Con visita de Olentzero y de los carteros reales. Gratis. Se inaugura el 22 de diciembre a las 17:00.",
+   "ini": "2026-12-22T11:00",
+   "fin": "2027-01-04T20:00",
+   "hor": "De 11:00 a 13:30 y de 17:00 a 20:00. El 24 y el 31 de diciembre, solo por la mañana. Cerrado el 25 de diciembre y el 1 de enero.",
+   "lugar": "Plaza cubierta de la antigua estación de autobuses",
+   "lat": 42.8131,
+   "lon": -1.6466,
+   "fuente": {
+    "n": "Ayuntamiento de Pamplona",
+    "url": "https://www.pamplona.es/actualidad/eventos/navidad-espacio-txikipamp"
+   },
+   "no_hay": [
+    "2026-12-25",
+    "2027-01-01"
+   ]
+  },
+  {
+   "id": "olentzero-2026",
+   "tipo": "evento",
+   "cat": "navidad",
+   "emo": "🔥",
+   "t": "Desfile del Olentzero",
+   "d": "El Olentzero baja a Pamplona en Nochebuena. Sale del patio de la Escuela de Artes (calle Iturralde y Suit) y pasa por Carlos III, la Plaza del Castillo, Chapitela, Mercaderes y Estafeta.",
+   "ini": "2026-12-24T18:00",
+   "fin": "2026-12-24T21:00",
+   "solo_inicio": true,
+   "hor": "Jueves 24 de diciembre, 18:00.",
+   "lugar": "Recorrido por el centro (pasa por la Plaza del Castillo)",
+   "lat": 42.818,
+   "lon": -1.6436,
+   "fuente": {
+    "n": "Visit Navarra (Gobierno de Navarra)",
+    "url": "https://www.visitnavarra.es/es/w/navidad-en-pamplona"
+   }
+  },
+  {
+   "id": "reyes-2027",
+   "tipo": "evento",
+   "cat": "navidad",
+   "emo": "👑",
+   "t": "Llegada de los Reyes Magos y Cabalgata",
+   "d": "16:00 Puente de la Magdalena · 16:30 Portal de Francia · 17:00 recepción en la Plaza Consistorial · 19:00 sale la Cabalgata desde el colegio Santa Catalina Labouré (calle Abejeras).",
+   "ini": "2027-01-05T16:00",
+   "fin": "2027-01-05T21:30",
+   "solo_inicio": true,
+   "hor": "Martes 5 de enero, desde las 16:00. Cabalgata a las 19:00.",
+   "lugar": "Plaza Consistorial y recorrido de la Cabalgata",
+   "lat": 42.8184,
+   "lon": -1.644,
+   "fuente": {
+    "n": "Visit Navarra (Gobierno de Navarra)",
+    "url": "https://www.visitnavarra.es/es/w/navidad-en-pamplona"
+   }
+  },
+  {
+   "id": "kalean-comarca",
+   "tipo": "novedad",
+   "cat": "kalean",
+   "emo": "🗺️",
+   "nuevo_hasta": "2027-01-10",
+   "t": "Kalean ya llega a toda la comarca",
+   "d": "Además del centro: Txantrea, Burlada, Villava, Mendillorri, Barañáin, Zizur, la Rochapea y más. Al pulsar «Dónde estoy», Kalean carga tu zona sola.",
+   "accion": "zona",
+   "boton": "Ver zonas"
+  },
+  {
+   "id": "kalean-modo-dia",
+   "tipo": "novedad",
+   "cat": "kalean",
+   "emo": "☀️",
+   "nuevo_hasta": "2027-01-10",
+   "t": "Nuevo: modo día",
+   "d": "Si a pleno sol ves mejor los colores claros, actívalo en ⚙️ Ajustes. El modo oscuro sigue siendo el de siempre.",
+   "accion": "ajustes",
+   "boton": "Abrir Ajustes"
+  },
+  {
+   "id": "kalean-avisa",
+   "tipo": "novedad",
+   "cat": "kalean",
+   "emo": "📣",
+   "t": "Avisa del ambiente y gana puntos",
+   "d": "Si estás en un bar, abre su ficha y cuenta cómo está. Tu aviso ayuda a todos y suma puntos para el ranking semanal.",
+   "accion": "radar",
+   "boton": "Ir al Radar"
+  },
+  {
+   "id": "kalean-bares",
+   "tipo": "novedad",
+   "cat": "kalean",
+   "emo": "🍻",
+   "t": "¿Tienes un bar u organizas eventos?",
+   "d": "Puedes aparecer en Kalean Ahora con tus ofertas, sesiones y eventos. Escríbenos y te contamos cómo.",
+   "accion": "contacto",
+   "boton": "Contactar"
+  }
+ ]
+}

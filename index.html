@@ -1885,11 +1885,29 @@ function gpsAsk(){toast('Buscando tu ubicación…');const t0=performance.now();
         if(performance.now()-t0<450){gpsBlocked();return}
         track('gps_no',{n:gpsSrc});$('toast').hidden=true;toast('Sin problema: puedes seguir usando Kalean igual. Si cambias de idea, pulsa «Dónde estoy».')}
       else toast('No he podido obtener tu ubicación: te muestro tu muñeco')},{enableHighAccuracy:true,timeout:12000,maximumAge:30000})}
-function gpsHow(){const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
-  if(ios)return`<ol class="gsteps"><li>Abre <b>Ajustes</b> del iPhone → <b>Privacidad y seguridad</b> → <b>Localización</b>: que esté activada y que <b>Safari</b> (o el navegador que uses) tenga «Mientras se usa la app».</li><li>Vuelve aquí, toca <b>aA</b> (o el icono de la izquierda de la dirección) → <b>Ajustes del sitio web</b> → <b>Ubicación</b> → <b>Permitir</b>.</li><li>Pulsa «Probar otra vez».</li></ol>`;
-  if(and)return`<ol class="gsteps"><li>Toca el <b>candado</b> o el icono de ajustes a la izquierda de la dirección → <b>Permisos</b> → <b>Ubicación</b> → <b>Permitir</b>.</li><li>Comprueba que la <b>ubicación del móvil</b> está activada (en el menú de arriba).</li><li>Pulsa «Probar otra vez».</li></ol>`;
-  return`<ol class="gsteps"><li>Haz clic en el <b>candado</b> a la izquierda de la dirección → <b>Ubicación</b> → <b>Permitir</b>.</li><li>Pulsa «Probar otra vez» (si no funciona, recarga la página).</li></ol>`}
-function gpsBlocked(){track('gps_blocked',{n:gpsSrc});dialog('La ubicación está bloqueada',`<p class="note" style="margin:0 0 8px;font-size:13.5px;color:var(--ink)">Tu navegador tiene bloqueada la ubicación para Kalean. No pasa nada: puedes seguir usándolo sin ella. Si quieres activarla:</p>${gpsHow()}<div class="btns"><button id="gpsRetry">Probar otra vez</button><button data-close>Ahora no</button></div>`,close=>{$('gpsRetry').onclick=()=>{close();gpsPerm().then(st=>{if(st==='denied'){toast('Sigue bloqueada: revisa los pasos de arriba');return}gpsAsk()})}})}
+// ¿Desde qué app se ha abierto Kalean? En el navegador de Google, TikTok, Instagram… el permiso depende de esa app, no de Safari
+function gpsApp(){const ua=navigator.userAgent||'';
+  if(/GSA\//.test(ua))return'Google';if(/Instagram/.test(ua))return'Instagram';if(/musical_ly|TikTok|BytedanceWebview|trill_/i.test(ua))return'TikTok';
+  if(/FBAN|FBAV|FB_IAB/.test(ua))return'Facebook';if(/CriOS/.test(ua))return'Chrome';if(/FxiOS/.test(ua))return'Firefox';if(/EdgiOS/.test(ua))return'Edge';
+  if(/Android/.test(ua)&&/; wv\)/.test(ua))return'app';return''}
+function gpsHow(){const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),app=gpsApp(),inApp=app&&!/^(Chrome|Firefox|Edge)$/.test(app);
+  const rel='<li>Vuelve aquí y pulsa <b>«Recargar y probar»</b>.</li>';
+  if(ios&&inApp)return`<p class="note" style="margin:0 0 6px;font-size:13px;color:var(--ink)">Has abierto Kalean desde <b>${app==='app'?'otra app':app}</b>. Lo más fácil: <b>ábrelo en Safari</b> con el botón de abajo.</p><p class="note" style="margin:0 0 4px;font-size:12.5px">O, si prefieres seguir aquí:</p><ol class="gsteps"><li>Abre <b>Ajustes</b> del iPhone → <b>${app}</b> (en iOS 18, dentro de <b>Apps</b>) → <b>Localización</b> → <b>«Mientras se usa la app»</b> (y activa <b>Ubicación exacta</b>).</li>${rel}</ol>`;
+  if(ios&&app)return`<ol class="gsteps"><li>Abre <b>Ajustes</b> del iPhone → <b>${app}</b> (en iOS 18, dentro de <b>Apps</b>) → <b>Localización</b> → <b>«Mientras se usa la app»</b>.</li>${rel}</ol>`;
+  if(ios)return`<ol class="gsteps"><li>Abre <b>Ajustes</b> del iPhone → <b>Privacidad y seguridad</b> → <b>Localización</b>: que esté <b>activada</b> y que <b>Safari</b> (en «Sitios web de Safari») tenga «Mientras se usa la app».</li><li>Vuelve aquí, toca <b>aA</b> o el icono a la izquierda de la dirección → <b>Ajustes del sitio web</b> → <b>Ubicación</b> → <b>Permitir</b>.</li>${rel}</ol>`;
+  if(and&&inApp)return`<p class="note" style="margin:0 0 6px;font-size:13px;color:var(--ink)">Has abierto Kalean desde <b>otra app</b>. Lo más fácil: <b>ábrelo en Chrome</b> con el botón de abajo.</p><ol class="gsteps"><li>O ve a <b>Ajustes</b> del móvil → <b>Aplicaciones</b> → esa app → <b>Permisos</b> → <b>Ubicación</b> → <b>Permitir</b>.</li>${rel}</ol>`;
+  if(and)return`<ol class="gsteps"><li>Toca el <b>candado</b> o el icono de ajustes a la izquierda de la dirección → <b>Permisos</b> → <b>Ubicación</b> → <b>Permitir</b>.</li><li>Comprueba que la <b>ubicación del móvil</b> está activada (en el menú de arriba).</li>${rel}</ol>`;
+  return`<ol class="gsteps"><li>Haz clic en el <b>candado</b> a la izquierda de la dirección → <b>Ubicación</b> → <b>Permitir</b>.</li>${rel}</ol>`}
+// Abrir Kalean en el navegador normal del móvil; si no se puede, copia el enlace para pegarlo
+function gpsOpenOut(){const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua),u=location.origin+'/';
+  const copy=()=>{try{navigator.clipboard.writeText(u).then(()=>toast('Enlace copiado: abre '+(ios?'Safari':'Chrome')+' y pégalo arriba'),()=>toast('Abre '+(ios?'Safari':'Chrome')+' y escribe kalean.es'))}catch(e){toast('Abre '+(ios?'Safari':'Chrome')+' y escribe kalean.es')}};
+  let gone=false;const h=()=>{gone=true};document.addEventListener('visibilitychange',h,{once:true});
+  location.href=ios?'x-safari-'+u:'intent://'+location.host+'/#Intent;scheme=https;package=com.android.chrome;end';
+  setTimeout(()=>{document.removeEventListener('visibilitychange',h);if(!gone&&!document.hidden)copy()},1500)}
+function gpsBlocked(){track('gps_blocked',{n:gpsSrc});const app=gpsApp(),inApp=app&&!/^(Chrome|Firefox|Edge)$/.test(app),ios=/iPhone|iPad|iPod/.test(navigator.userAgent||'');
+  dialog('La ubicación está bloqueada',`<p class="note" style="margin:0 0 8px;font-size:13.5px;color:var(--ink)">El móvil tiene bloqueada la ubicación para Kalean. No pasa nada: puedes seguir usándolo sin ella. Si quieres activarla:</p>${gpsHow()}<div class="btns">${inApp?`<button id="gpsOut" class="pri">Abrir en ${ios?'Safari':'Chrome'}</button>`:''}<button id="gpsRetry"${inApp?'':' class="pri"'}>Recargar y probar</button><button data-close>Ahora no</button></div>`,close=>{
+    const o=$('gpsOut');if(o)o.onclick=()=>{gpsOpenOut()};
+    $('gpsRetry').onclick=()=>{close();try{sessionStorage.setItem('k-locate','1')}catch(e){}location.reload()}})}
 function gpsPre(){try{localStorage.setItem('k-gps-pre',String(Date.now()))}catch(e){}track('gps_pre',{n:gpsSrc});
   dialog('📍 Encuéntrate en Kalean',`<div class="gpre"><p>Con tu ubicación, Kalean puede:</p><ul><li><b>Situarte en el mapa 3D</b> para que sepas dónde estás.</li><li><b>Ordenar por cercanía</b> bares, durums y parkings, y calcular cuánto tardas andando.</li><li><b>Preguntarte cómo está el bar</b> en el que estás, para avisar con un toque.</li></ul><p class="gpriv">Tu ubicación solo se usa en tu móvil: no se envía ni se guarda. Puedes desactivarla cuando quieras.</p></div><div class="btns"><button id="gpsGo" class="pri">Continuar</button><button id="gpsLater">Ahora no</button></div>`,close=>{
     $('gpsGo').onclick=()=>{close();track('gps_go',{n:gpsSrc});gpsAsk()};
@@ -1982,7 +2000,9 @@ async function build3D(){
   const {RoomEnvironment}=await imp('three/addons/environments/RoomEnvironment.js');
     // texturas PBR reales (Poly Haven, CC0) en tex/: se cargan antes de construir la ciudad; si faltan, se usan las dibujadas
   try{localStorage.setItem('k-boot',Date.now())}catch(e){}
-  const TXI={};let MOD=null;const ORTO_P=ULTRA?Promise.resolve():Promise.all((ZC?[['orto_global','orto_global'+(LITE?'_s':'')],['orto_centro','orto_centro'+(LITE?'_s':'')]]:[['orto_global','orto_'+ZONA+(LITE?'_s':'')]]).map(([key,f])=>new Promise(res=>{const im=new Image();im.onload=()=>{TXI[key]=im;res()};im.onerror=()=>res();setTimeout(res,60000);im.src='tex/'+f+'.jpg'})));await Promise.all([fetch('models.json?v=1').then(r=>r.ok?r.json():null).then(j=>{MOD=j}).catch(()=>{}),...[['asph',1],['cob',1],['pav',1],['roof',1],['flat',0],['pla',0],['pl4',0],['ston',0],['brk',0]].flatMap(([k,big])=>ULTRA?[[k+'_d',k+(big?'_ds':'_d')],[k+'_n',k+'_n']]:[[k+'_d',k+(big&&LITE?'_ds':'_d')],[k+'_n',k+'_n'],[k+'_r',k+'_r']]).map(([key,f])=>new Promise(res=>{const im=new Image();im.onload=()=>{TXI[key]=im;res()};im.onerror=()=>res();setTimeout(res,12000);im.src='tex/'+f+'.jpg'}))]);
+  const TXI={};let MOD=null;// La foto aérea siempre entra primero en versión ligera (el mapa sale antes); en modo completo, la de alta calidad llega después, por detrás
+  const ORTO_L=ZC?[['orto_global','orto_global'],['orto_centro','orto_centro']]:[['orto_global','orto_'+ZONA]];
+  const ORTO_P=ULTRA?Promise.resolve():Promise.all(ORTO_L.map(([k,f])=>[k,f+'_s']).map(([key,f])=>new Promise(res=>{const im=new Image();im.onload=()=>{TXI[key]=im;res()};im.onerror=()=>res();setTimeout(res,60000);im.src='tex/'+f+'.jpg'})));await Promise.all([fetch('models.json?v=1').then(r=>r.ok?r.json():null).then(j=>{MOD=j}).catch(()=>{}),...[['asph',1],['cob',1],['pav',1],['roof',1],['flat',0],['pla',0],['pl4',0],['ston',0],['brk',0]].flatMap(([k,big])=>ULTRA?[[k+'_d',k+(big?'_ds':'_d')],[k+'_n',k+'_n']]:[[k+'_d',k+(big&&LITE?'_ds':'_d')],[k+'_n',k+'_n'],[k+'_r',k+'_r']]).map(([key,f])=>new Promise(res=>{const im=new Image();im.onload=()=>{TXI[key]=im;res()};im.onerror=()=>res();setTimeout(res,12000);im.src='tex/'+f+'.jpg'}))]);
   // modelos hechos en Blender (árboles y coches): geometría compacta con color por vértice
   const mgeo=k=>{const d=MOD&&MOD[k+(LITE?'L':'H')];if(!d)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(d.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(d.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(d.c,3));g.setIndex(d.i);return g};
   // el color de cada ejemplar solo tiñe las hojas (verde) o la carrocería (blanca), no el tronco, las ruedas ni los cristales
@@ -1992,7 +2012,7 @@ const GTAOPass=LITE?null:(await imp('three/addons/postprocessing/GTAOPass.js').c
   const stage=$('stage'),labels=$('labels');const W=()=>stage.clientWidth,H=()=>stage.clientHeight;const small=innerWidth<700;
   const lite=LITE;const MOBQ=!lite&&(matchMedia('(pointer:coarse)').matches||innerWidth<900);
   // Calidad automática: si el móvil no llega a ~22 imágenes por segundo, se baja la calidad en dos pasos
-  let qOk=0,qLvl=0,qN=0,qT0=0,qSkip=1,lastFps=0,cullK=1,noBloom=false;
+  let qOk=0,qLvl=0,qN=0,qT0=0,qSkip=1,lastFps=0,cullK=1,noBloom=false;let ORTO_T=null,ortoTry=0;
   function applyQ(l){try{if(l===1){if(!lite)noBloom=true;else{renderer.setPixelRatio(.8);renderer.setSize(W(),H())}cullK=.75}
     if(l===2){renderer.shadowMap.enabled=false;scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)});renderer.setPixelRatio(lite?.7:1);renderer.setSize(W(),H());cullK=.6}}catch(e){}}
   const renderer=new THREE.WebGLRenderer({antialias:!ULTRA,powerPreference:ULTRA?'default':'high-performance'});
@@ -2547,7 +2567,7 @@ function tick(dt,time,inp){
   const applyOrto=()=>{if(!TXI.orto_global)return;const mkO=im=>{const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(lite?4:8,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;return t};
    // límites de la foto aérea: los del centro, o los de la zona cargada (la foto de cada zona cubre justo su plano)
    const OB=ZC?[-3266.3,-1492.7,3266.3,2487.9]:D.bounds,OWd=OB[2]-OB[0],OHd=OB[3]-OB[1];
-   const oG=mkO(TXI.orto_global),oC=TXI.orto_centro?mkO(TXI.orto_centro):oG;const oM=(()=>{const W=256,H=Math.round(256*OHd/OWd),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,W,H);g.filter='blur(2px)';g.fillStyle='#fff';const sx=W/OWd,sz=H/OHd,m=120;(D.tiles||[D.bounds]).forEach(t=>{const x0=Math.max(t[0],OB[0]+m),x1=Math.min(t[2],OB[2]-m),z0=Math.max(t[1],OB[1]+m),z1=Math.min(t[3],OB[3]-m);g.fillRect((x0-OB[0])*sx,(z0-OB[1])*sz,(x1-x0)*sx,(z1-z0)*sz)});const t=new THREE.CanvasTexture(cv);t.flipY=false;return t})();
+   const oG=mkO(TXI.orto_global),oC=TXI.orto_centro?mkO(TXI.orto_centro):oG;ORTO_T={orto_global:oG,orto_centro:TXI.orto_centro?oC:null};const oM=(()=>{const W=256,H=Math.round(256*OHd/OWd),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,W,H);g.filter='blur(2px)';g.fillStyle='#fff';const sx=W/OWd,sz=H/OHd,m=120;(D.tiles||[D.bounds]).forEach(t=>{const x0=Math.max(t[0],OB[0]+m),x1=Math.min(t[2],OB[2]-m),z0=Math.max(t[1],OB[1]+m),z1=Math.min(t[3],OB[3]-m);g.fillRect((x0-OB[0])*sx,(z0-OB[1])*sz,(x1-x0)*sx,(z1-z0)*sz)});const t=new THREE.CanvasTexture(cv);t.flipY=false;return t})();
    const OGB=new THREE.Vector4(OB[0],OB[1],OB[2],OB[3]),OCB=TXI.orto_centro?new THREE.Vector4(-1100,-900,1100,1100):OGB;
    const orto=(m,n,f,a)=>{if(m.userData.orto)return;m.userData.orto=1;const prev=m.onBeforeCompile,pk=m.customProgramCacheKey;
      m.onBeforeCompile=function(sh,r){if(prev&&prev!==THREE.Material.prototype.onBeforeCompile)prev.call(this,sh,r);
@@ -2558,7 +2578,11 @@ function tick(dt,time,inp){
    const isGround=m=>m===urban||m===park||m===ground.material||(m.map&&m.map.image&&PHS.has(m.map.image));
    scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m||!m.isMeshStandardMaterial)return;
      if(roofMats.includes(m)||capMats.includes(m))orto(m,25,170,.82);else if(isGround(m))orto(m,70,330,.9)})});if(lite)renderer.shadowMap.needsUpdate=true};
-  ORTO_P.then(()=>{try{applyOrto()}catch(e){console.warn(e)}});
+  ORTO_P.then(()=>{try{applyOrto()}catch(e){console.warn(e)}if(!LITE)setTimeout(ortoHD,5000)});
+  // Foto aérea en alta calidad: solo en modo completo, con la pestaña visible, el mapa fluido y sin ahorro de datos ni conexión lenta
+  function ortoHD(){try{const cn=navigator.connection||{};if(!ORTO_T||cn.saveData||/2g|3g/.test(cn.effectiveType||''))return;
+    if(document.hidden||qLvl>0||(lastFps&&lastFps<28)){if(++ortoTry<6)setTimeout(ortoHD,8000);return}
+    ORTO_L.forEach(([k,f])=>{const t=ORTO_T[k];if(!t)return;const im=new Image();im.onload=()=>{const go=()=>{if(qLvl>0)return;t.image=im;t.needsUpdate=true;if(lite)renderer.shadowMap.needsUpdate=true};(im.decode?im.decode().then(go,go):go())};im.src='tex/'+f+'.jpg'})}catch(e){}}
   B4.clear();
   {const dropA=function(){this.array=null};CULL.forEach(c=>{const m=c.m;if(!m||m.isInstancedMesh||m.isPoints||!m.geometry)return;const g=m.geometry;if(g.userData.keep)return;g.computeBoundingSphere();g.computeBoundingBox();if(g.index)g.index.onUpload(dropA);Object.values(g.attributes).forEach(a=>a.onUpload(dropA))})}
   return{tick,snapshot,stats,setHour:setHourExt,showRoute,focus,fit,center,filter,setWalk,distTo,setMarks,routeLen:()=>routeLen,meKnown:()=>meKnown,setHeat,select,mePos,placeMe,inside:(x,z)=>inSlab(x,z)};

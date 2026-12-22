@@ -33,8 +33,22 @@ h2{font-size:16px;margin:20px 0 8px}h2 small{color:var(--m);font-weight:400}
 <script>
 const C=window.P3D_CONFIG||{},U=String(C.supabaseUrl||'').replace(/\/+$/,''),K=String(C.supabaseKey||'');
 const app=document.getElementById('app');let PIN='',PEND=null,STD=null;
-const TB=t=>`<div class="tabs" id="tabs"><button data-t="stats" class="${t==='stats'?'on':''}">Estadísticas</button><button data-t="rev" class="${t==='rev'?'on':''}">Revisar${PEND?`<i>${PEND}</i>`:''}</button></div>`;
-const bindTabs=()=>{const t=document.getElementById('tabs');if(t)t.onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.t==='rev'?rvLoad():render(STD)}};
+const TB=t=>`<div class="tabs" id="tabs"><button data-t="stats" class="${t==='stats'?'on':''}">Estadísticas</button><button data-t="av" class="${t==='av'?'on':''}">Avisos</button><button data-t="rev" class="${t==='rev'?'on':''}">Revisar${PEND?`<i>${PEND}</i>`:''}</button></div>`;
+const bindTabs=()=>{const t=document.getElementById('tabs');if(t)t.onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.t==='rev'?rvLoad():b.dataset.t==='av'?avLoad(AVD):render(STD)}};
+// ===== Avisos de ambiente que manda la gente (solo lectura): para revisar horarios y aperturas especiales =====
+let AVD=30;const LVN=['🚪 Está cerrado','💤 Poco ambiente','😌 Tranquilo','🔥 Mucho ambiente','👥 Está lleno'];
+const XTN=[[1,'buena música'],[2,'ambiente de fiesta'],[16,'música en directo'],[4,'hay cola'],[8,'hay sitio']];
+async function avLoad(dias){AVD=dias;app.innerHTML=TB('av')+'<div class="sub">Cargando…</div>';bindTabs();
+  try{const a=await rpc('kalean_reports_list',{pin:PIN,dias});avRender(a||[])}catch(e){app.innerHTML=TB('av')+'<div class="err">No se han podido cargar los avisos.</div>';bindTabs()}}
+function avRender(a){const tz={timeZone:'Europe/Madrid'};const fdt=t=>{const d=new Date(t);return d.toLocaleDateString('es-ES',{...tz,weekday:'short',day:'2-digit',month:'2-digit'})+' · '+d.toLocaleTimeString('es-ES',{...tz,hour:'2-digit',minute:'2-digit'})};
+  const by=new Map();a.forEach(r=>{const k=r.venue||r.vid||'¿?';const e=by.get(k)||{n:0,c:0,last:r.at};e.n++;if(r.l===0)e.c++;by.set(k,e)});
+  const top=[...by.entries()].sort((x,y)=>y[1].n-x[1].n);
+  app.innerHTML=TB('av')+`<div class="tabs" id="avd" style="margin-top:-2px">${[7,30,180].map(n=>`<button data-d="${n}" class="${n===AVD?'on':''}">${n===180?'6 meses':n+' días'}</button>`).join('')}</div>
+  <div class="grid"><div class="k"><b>${a.length}</b><small>avisos</small></div><div class="k"><b>${by.size}</b><small>locales con avisos</small></div></div>
+  <div class="sub" style="margin:2px 0 10px">Lo que la gente avisa desde la ficha del local. Sirve para ver aperturas especiales o sitios que deberían salir cerrados: si cambias un horario, hazlo con lo que confirme el propio local.</div>
+  <div class="box"><h2>Por local</h2>${top.length?top.map(([k,e])=>`<div class="row"><span>${esc(k)}</span><span>${e.n}${e.c?` <small style="color:var(--m);font-weight:500">${e.c} dicen «cerrado»</small>`:''}</span></div>`).join(''):'<div class="sub">Todavía no hay avisos en este periodo.</div>'}</div>
+  <div class="box"><h2>Todos los avisos</h2>${a.length?a.map(r=>{const x=XTN.filter(([b])=>(r.x|0)&b).map(([,t])=>t).join(', ');return `<div class="row"><span><b>${esc(r.venue||r.vid||'¿?')}</b><br><small style="color:var(--m)">${fdt(r.at)}</small></span><span style="text-align:right">${LVN[r.l]||r.l}${x?`<br><small style="color:var(--m);font-weight:500">${esc(x)}</small>`:''}</span></div>`}).join(''):'<div class="sub">Sin avisos.</div>'}</div>`;
+  bindTabs();document.getElementById('avd').onclick=e=>{const b=e.target.closest('button');if(b)avLoad(+b.dataset.d)}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LBL={gps_pre:'Ven la explicación de ubicación',gps_go:'Continúan a la ubicación',gps_later:'Dicen «Ahora no» a la ubicación',gps_blocked:'Ubicación bloqueada',tut_ask:'Ven el aviso del tutorial',tut_done:'Terminan el tutorial',visit:'Visitas',plan:'Planes creados',radar:'Radar abierto',search:'Búsquedas',venue:'Fichas de locales vistas',share:'Planes compartidos',route:'"Cómo llegar"',report:'Avisos de ambiente',install:'Instalaciones',tutorial:'Tutorial abierto',gps_ok:'Ubicación activada',gps_no:'Ubicación rechazada'};
 function login(msg){app.innerHTML=`<form id="f"><input id="pin" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="64" placeholder="Contraseña"><button>Entrar</button></form>${msg?`<div class="err">${esc(msg)}</div>`:''}`;

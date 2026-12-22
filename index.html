@@ -1629,14 +1629,17 @@ layout();matchMedia('(max-width:900px)').addEventListener('change',layout);addEv
    SIDE.addEventListener('touchend',end);SIDE.addEventListener('touchcancel',end)}}
 $('tabs').addEventListener('click',()=>{if(isMob()&&(SIDE.dataset.s||'peek')==='peek')sheet('half')});
 
+// Abierto «fuera de horario» porque la gente avisa ahora de que hay ambiente (p. ej. una apertura especial): se fía de los avisos, no se inventa horario
+function liveOpen(v){const L=isNow(HOUR)&&liveOf(v);return !!(L&&L.s/L.w>=1)}
 function openLine(v){if(v.out&&!HR(v).length)return['no','Horario no disponible'];const hx=norm(HOUR);const ca=closeAt(v,HOUR);
+  if(ca===null&&liveOpen(v))return['ok','Abierto ahora, según avisos de la gente · normalmente a esta hora está cerrado'];
   if(estH(v)){if(ca!==null)return['ok',`Suele estar abierto · cierre habitual ${fmtH(ca)} (horario estimado)`];const nx=nextOpen(v);return['warn',`Horario sin confirmar${nx!==null?' · suele abrir a las '+fmtH(nx):''}. Si está abierto, avisa del ambiente y lo verán todos.`]}
   if(ca!==null){const left=ca-hx;return left<=.75?['warn',`Abierto · cierra en ${Math.max(5,Math.round(left*60))} min (${fmtH(ca)})`]:['ok',`Abierto · cierra a las ${fmtH(ca)}`]}
   const nx=nextOpen(v);return['no',nx!==null?`Cerrado · abre a las ${fmtH(nx)}${nx-hx>12?' (mañana)':''}`:'Cerrado este día']}
 function showCard(v,fly){if(v&&v._pk){if(FOOD.cur!=='parking')foodOpen('parking');FOOD.sel=v;renderPlace(v);scene3d&&scene3d.focus(v);if(isMob())sheet('half');return}selected=v;bump(v,1);track('venue',v);const b=busy(v,HOUR),c=CAT[v.k],hrs=[];for(let h=8;h<30;h++)hrs.push(h);const m=walkMin(v);const {pk,qt}=peakQuiet(v);
   let tip=v.tip||'';
   if(b>=70){const alt=V.filter(o=>o!==v&&o.k===v.k&&busy(o,HOUR)>0&&busy(o,HOUR)<60).sort((x,y)=>vdist(x,v)-vdist(y,v))[0];if(alt)tip=(tip?tip+'. ':'')+`Ahora está lleno; ${alt.n} está cerca y con más sitio.`}
-  if(v.sub==='disco'&&DAY==='lab'&&!v.H)tip=(tip?tip+'. ':'')+'Entre semana suele estar cerrada: abre de jueves a sábado.';
+  if(v.sub==='disco'&&DAY==='lab'&&!v.H&&!liveOpen(v))tip=(tip?tip+'. ':'')+'Entre semana suele estar cerrada: abre de jueves a sábado.';
   const pedir=v.pedir||DEFPEDIR[v.sub||v.k];const [ocl,otx]=openLine(v);const L=isNow()&&liveOf(v);const P=PARTNER(v);
   setTab('local');
   $('card').innerHTML=`${opsHTML(v)}<div class="hero"><h3>${esc(v.n)}</h3><button class="fav" id="cfav" aria-pressed="${FAV.has(v.n)}" aria-label="Guardar">${FAV.has(v.n)?'♥':'♡'}</button></div>

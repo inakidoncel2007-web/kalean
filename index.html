@@ -2012,9 +2012,10 @@ const GTAOPass=LITE?null:(await imp('three/addons/postprocessing/GTAOPass.js').c
   const stage=$('stage'),labels=$('labels');const W=()=>stage.clientWidth,H=()=>stage.clientHeight;const small=innerWidth<700;
   const lite=LITE;const MOBQ=!lite&&(matchMedia('(pointer:coarse)').matches||innerWidth<900);
   // Calidad automática: si el móvil no llega a ~22 imágenes por segundo, se baja la calidad en dos pasos
-  let qOk=0,qLvl=0,qN=0,qT0=0,qSkip=1,lastFps=0,cullK=1,noBloom=false;let ORTO_T=null,ortoTry=0;
+  let qOk=0,qLvl=0,qN=0,qT0=0,qSkip=1,lastFps=0,cullK=1,noBloom=false;let ORTO_T=null,ortoTry=0,ortoLT=0;const OON={value:0};
   function applyQ(l){try{if(l===1){if(!lite)noBloom=true;else{renderer.setPixelRatio(.8);renderer.setSize(W(),H())}cullK=.75}
-    if(l===2){renderer.shadowMap.enabled=false;scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)});renderer.setPixelRatio(lite?.7:1);renderer.setSize(W(),H());cullK=.6}}catch(e){}}
+    if(l===2){// sombras quietas (se recalculan solo si cambia la hora) en vez de quitarlas: quitarlas obliga a recompilar todo y el mapa se congela
+      renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.setPixelRatio(lite?.7:1);renderer.setSize(W(),H());cullK=.6}}catch(e){}}
   const renderer=new THREE.WebGLRenderer({antialias:!ULTRA,powerPreference:ULTRA?'default':'high-performance'});
   renderer.setPixelRatio(ULTRA?.75:lite?1:Math.min(devicePixelRatio,MOBQ?1.6:2));renderer.setSize(W(),H());renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.62;
   renderer.shadowMap.enabled=!ULTRA;renderer.shadowMap.autoUpdate=!LITE;
@@ -2514,7 +2515,7 @@ function tick(dt,time,inp){
     meRing.scale.setScalar(1+Math.sin(time*4)*.12);if(selG.visible){const k=1+Math.sin(time*5)*.12;selRing.scale.set(k,k,k)}{const hk=Math.max(0,Math.min(1,(camera.position.distanceTo(controls.target)-140)/260));HEAT.forEach((H,i)=>{if(H.m.visible)H.m.material.opacity=hk*(.16+.42*nightF)*(H.s/100)*(1+.18*Math.sin(time*1.6+i))})}
     {const ext=Math.min(lite?260:420,Math.max(100,cd*.9));shT+=dt;const moved=Math.hypot(controls.target.x-shX,controls.target.z-shZ);
      if(!lite||shDirty||(moved>(walk?14:40)&&shT>(walk?.3:.6))||Math.abs(ext-sc.right)>20){shT=0;shDirty=false;shX=controls.target.x;shZ=controls.target.z;const d=sun.userData.dir||new THREE.Vector3(0,1,0);const tx=2*ext/sun.shadow.mapSize.x;sun.target.position.set(Math.round(controls.target.x/tx)*tx,0,Math.round(controls.target.z/tx)*tx);sun.position.copy(sun.target.position).addScaledVector(d,700);
-      if(Math.abs(ext-sc.right)>20){sc.left=sc.bottom=-ext;sc.right=sc.top=ext;sc.far=2000;sc.updateProjectionMatrix()}if(lite)renderer.shadowMap.needsUpdate=true}}
+      if(Math.abs(ext-sc.right)>20){sc.left=sc.bottom=-ext;sc.right=sc.top=ext;sc.far=2000;sc.updateProjectionMatrix()}if(!renderer.shadowMap.autoUpdate)renderer.shadowMap.needsUpdate=true}}
     const ss=Math.min(16,Math.max(4.5,cd/55));CUR.forEach((v,i)=>{if(!v.obj.g.visible)return;v.obj.ring.scale.setScalar(1+Math.sin(time*3+i)*.08);v.obj.spr.position.y=v._iy+Math.sin(time*2+i)*.4;v.obj.spr.scale.setScalar(ss*(v.obj._s||1))});
     Object.values(PTS).forEach(p=>p.material.size=Math.min(11,Math.max(3,cd/75)));
     let i=0;
@@ -2548,6 +2549,8 @@ function tick(dt,time,inp){
   {const seen=new Set();scene.traverse(o=>{if(!o.material)return;[].concat(o.material).forEach(m=>{if(m.isMeshStandardMaterial&&!seen.has(m)){seen.add(m);if(m.userData.envK===undefined)envK(m,.22)}})})}
   D.B=null;D.A=null;D.T=null;D.L=null;// ya están en la escena: liberamos memoria
   // Entrada de película: vista alta al atardecer que baja hasta el Casco Viejo
+  // Se preparan todos los «programas» de la tarjeta gráfica mientras se ve la pantalla de inicio: así el mapa no se congela al aparecer
+  try{if(renderer.compileAsync)await Promise.race([renderer.compileAsync(scene,camera),new Promise(r=>setTimeout(r,5000))])}catch(e){}
   let INTRO=null,pendH=null,fading=false;const SUNSET=20.1;
   function fadeHour(a){const b=pendH==null?a:pendH;if(Math.abs(b-a)<.1){setHour(b);return}fading=true;let i=0;const N=10;const iv=setInterval(()=>{i++;const tgt=pendH==null?b:pendH;setHour(a+(tgt-a)*i/N);if(i>=N){clearInterval(iv);fading=false}},180)}
   function endIntro(){if(!INTRO)return;INTRO=null;setTimeout(()=>dispatchEvent(new Event('kalean-intro-end')),600);const el=document.getElementById('intro');if(el){el.classList.add('out');setTimeout(()=>el.hidden=true,700)}fadeHour(SUNSET)}
@@ -2564,25 +2567,31 @@ function tick(dt,time,inp){
      if(m.userData.ph)return;m.userData.ph=1;const key=inf.k+'|'+m.map.repeat.x.toFixed(4)+'|'+m.map.repeat.y.toFixed(4);let pr=nT.get(key);if(!pr){pr={n:mk(inf.k,'_n',m.map.repeat,false),r:lite?null:mk(inf.k,'_r',m.map.repeat,false)};nT.set(key,pr)}
      if(pr.n){m.normalMap=pr.n;m.normalScale=new THREE.Vector2(inf.k==='asph'?.7:1.1,inf.k==='asph'?.7:1.1)}if(pr.r){m.roughnessMap=pr.r;m.roughness=1}if(m.color&&inf.k!=='pav')m.color.set(0xffffff);m.needsUpdate=true})})}
   // ortofoto real del PNOA (IGN) sobre suelos y tejados: desde lejos se ve la foto aérea; de cerca, las texturas de detalle
-  const applyOrto=()=>{if(!TXI.orto_global)return;const mkO=im=>{const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(lite?4:8,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;return t};
+  const applyOrto=()=>{if(ULTRA)return;const PHI=document.createElement('canvas');PHI.width=PHI.height=1;const mkO=im=>{const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(lite?4:8,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;return t};
    // límites de la foto aérea: los del centro, o los de la zona cargada (la foto de cada zona cubre justo su plano)
    const OB=ZC?[-3266.3,-1492.7,3266.3,2487.9]:D.bounds,OWd=OB[2]-OB[0],OHd=OB[3]-OB[1];
-   const oG=mkO(TXI.orto_global),oC=TXI.orto_centro?mkO(TXI.orto_centro):oG;ORTO_T={orto_global:oG,orto_centro:TXI.orto_centro?oC:null};const oM=(()=>{const W=256,H=Math.round(256*OHd/OWd),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,W,H);g.filter='blur(2px)';g.fillStyle='#fff';const sx=W/OWd,sz=H/OHd,m=120;(D.tiles||[D.bounds]).forEach(t=>{const x0=Math.max(t[0],OB[0]+m),x1=Math.min(t[2],OB[2]-m),z0=Math.max(t[1],OB[1]+m),z1=Math.min(t[3],OB[3]-m);g.fillRect((x0-OB[0])*sx,(z0-OB[1])*sz,(x1-x0)*sx,(z1-z0)*sz)});const t=new THREE.CanvasTexture(cv);t.flipY=false;return t})();
-   const OGB=new THREE.Vector4(OB[0],OB[1],OB[2],OB[3]),OCB=TXI.orto_centro?new THREE.Vector4(-1100,-900,1100,1100):OGB;
+   const oG=mkO(TXI.orto_global||PHI),oC=ZC?mkO(TXI.orto_centro||PHI):oG;ORTO_T={orto_global:oG,orto_centro:ZC?oC:null};const oM=(()=>{const W=256,H=Math.round(256*OHd/OWd),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,W,H);g.filter='blur(2px)';g.fillStyle='#fff';const sx=W/OWd,sz=H/OHd,m=120;(D.tiles||[D.bounds]).forEach(t=>{const x0=Math.max(t[0],OB[0]+m),x1=Math.min(t[2],OB[2]-m),z0=Math.max(t[1],OB[1]+m),z1=Math.min(t[3],OB[3]-m);g.fillRect((x0-OB[0])*sx,(z0-OB[1])*sz,(x1-x0)*sx,(z1-z0)*sz)});const t=new THREE.CanvasTexture(cv);t.flipY=false;return t})();
+   const OGB=new THREE.Vector4(OB[0],OB[1],OB[2],OB[3]),OCB=ZC?new THREE.Vector4(-1100,-900,1100,1100):OGB;
    const orto=(m,n,f,a)=>{if(m.userData.orto)return;m.userData.orto=1;const prev=m.onBeforeCompile,pk=m.customProgramCacheKey;
      m.onBeforeCompile=function(sh,r){if(prev&&prev!==THREE.Material.prototype.onBeforeCompile)prev.call(this,sh,r);
-       Object.assign(sh.uniforms,{oM:{value:oM},oG:{value:oG},oC:{value:oC},oGB:{value:OGB},oCB:{value:OCB},oN:{value:n},oF:{value:f},oA:{value:a}});
+       Object.assign(sh.uniforms,{oOn:OON,oM:{value:oM},oG:{value:oG},oC:{value:oC},oGB:{value:OGB},oCB:{value:OCB},oN:{value:n},oF:{value:f},oA:{value:a}});
        sh.vertexShader='varying vec3 vOW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vOW=(modelMatrix*vec4(transformed,1.)).xyz;');
-       sh.fragmentShader='varying vec3 vOW;uniform sampler2D oG,oC,oM;uniform vec4 oGB,oCB;uniform float oN,oF,oA;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n {vec2 cu=(vOW.xz-oCB.xy)/(oCB.zw-oCB.xy);vec3 ph;if(cu.x>0.&&cu.x<1.&&cu.y>0.&&cu.y<1.)ph=texture2D(oC,vec2(cu.x,1.-cu.y)).rgb;else{vec2 gu=clamp((vOW.xz-oGB.xy)/(oGB.zw-oGB.xy),0.,1.);ph=texture2D(oG,vec2(gu.x,1.-gu.y)).rgb;}\n  float k=smoothstep(oN,oF,distance(cameraPosition,vOW))*oA*texture2D(oM,clamp((vOW.xz-oGB.xy)/(oGB.zw-oGB.xy),0.,1.)).r;{vec2 ed=min(vOW.xz-oGB.xy,oGB.zw-vOW.xz);k*=smoothstep(20.,150.,min(ed.x,ed.y));}diffuseColor.rgb=mix(diffuseColor.rgb,ph,k);}')};
+       sh.fragmentShader='varying vec3 vOW;uniform sampler2D oG,oC,oM;uniform vec4 oGB,oCB;uniform float oN,oF,oA,oOn;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n {vec2 cu=(vOW.xz-oCB.xy)/(oCB.zw-oCB.xy);vec3 ph;if(cu.x>0.&&cu.x<1.&&cu.y>0.&&cu.y<1.)ph=texture2D(oC,vec2(cu.x,1.-cu.y)).rgb;else{vec2 gu=clamp((vOW.xz-oGB.xy)/(oGB.zw-oGB.xy),0.,1.);ph=texture2D(oG,vec2(gu.x,1.-gu.y)).rgb;}\n  float k=oOn*smoothstep(oN,oF,distance(cameraPosition,vOW))*oA*texture2D(oM,clamp((vOW.xz-oGB.xy)/(oGB.zw-oGB.xy),0.,1.)).r;{vec2 ed=min(vOW.xz-oGB.xy,oGB.zw-vOW.xz);k*=smoothstep(20.,150.,min(ed.x,ed.y));}diffuseColor.rgb=mix(diffuseColor.rgb,ph,k);}')};
      m.customProgramCacheKey=function(){return (pk?pk.call(this):'')+'|orto'+n+'_'+f};m.needsUpdate=true};
    const isGround=m=>m===urban||m===park||m===ground.material||(m.map&&m.map.image&&PHS.has(m.map.image));
    scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m||!m.isMeshStandardMaterial)return;
-     if(roofMats.includes(m)||capMats.includes(m))orto(m,25,170,.82);else if(isGround(m))orto(m,70,330,.9)})});if(lite)renderer.shadowMap.needsUpdate=true};
-  ORTO_P.then(()=>{try{applyOrto()}catch(e){console.warn(e)}if(!LITE)setTimeout(ortoHD,5000)});
+     if(roofMats.includes(m)||capMats.includes(m))orto(m,25,170,.82);else if(isGround(m))orto(m,70,330,.9)})});if(!renderer.shadowMap.autoUpdate)renderer.shadowMap.needsUpdate=true};
+  // Los materiales se preparan desde el principio con la foto «apagada» (así no se recompilan luego y el mapa no se congela); al llegar la foto solo se cambia la imagen
+  try{applyOrto()}catch(e){console.warn(e)}
+  ORTO_P.then(()=>{if(!ORTO_T)return;let n=0;ORTO_L.forEach(([k])=>{const t=ORTO_T[k];if(t&&TXI[k]){t.image=TXI[k];t.needsUpdate=true;n++}});if(TXI.orto_global){OON.value=1;if(!renderer.shadowMap.autoUpdate)renderer.shadowMap.needsUpdate=true}if(!LITE)setTimeout(ortoHD,6000)});
+  addEventListener('pointerdown',()=>{ortoLT=performance.now()},{passive:true,capture:true});addEventListener('wheel',()=>{ortoLT=performance.now()},{passive:true});
   // Foto aérea en alta calidad: solo en modo completo, con la pestaña visible, el mapa fluido y sin ahorro de datos ni conexión lenta
-  function ortoHD(){try{const cn=navigator.connection||{};if(!ORTO_T||cn.saveData||/2g|3g/.test(cn.effectiveType||''))return;
+  function ortoHD(){try{const cn=navigator.connection||{};if(!ORTO_T||matchMedia('(pointer:coarse)').matches||innerWidth<900||cn.saveData||/2g|3g/.test(cn.effectiveType||''))return;
     if(document.hidden||qLvl>0||(lastFps&&lastFps<28)){if(++ortoTry<6)setTimeout(ortoHD,8000);return}
-    ORTO_L.forEach(([k,f])=>{const t=ORTO_T[k];if(!t)return;const im=new Image();im.onload=()=>{const go=()=>{if(qLvl>0)return;t.image=im;t.needsUpdate=true;if(lite)renderer.shadowMap.needsUpdate=true};(im.decode?im.decode().then(go,go):go())};im.src='tex/'+f+'.jpg'})}catch(e){}}
+    ORTO_L.forEach(([k,f],i)=>{const t=ORTO_T[k];if(!t)return;const im=new Image();im.onload=()=>{
+      // se cambia cuando la persona no está tocando el mapa, y una foto cada vez, para que no se note ningún tirón
+      const go=()=>{if(qLvl>0)return;if(document.hidden||performance.now()-ortoLT<2500){setTimeout(go,1500);return}t.image=im;t.needsUpdate=true;if(!renderer.shadowMap.autoUpdate)renderer.shadowMap.needsUpdate=true};
+      const st=()=>setTimeout(go,i*2000);(im.decode?im.decode().then(st,st):st())};im.src='tex/'+f+'.jpg'})}catch(e){}}
   B4.clear();
   {const dropA=function(){this.array=null};CULL.forEach(c=>{const m=c.m;if(!m||m.isInstancedMesh||m.isPoints||!m.geometry)return;const g=m.geometry;if(g.userData.keep)return;g.computeBoundingSphere();g.computeBoundingBox();if(g.index)g.index.onUpload(dropA);Object.values(g.attributes).forEach(a=>a.onUpload(dropA))})}
   return{tick,snapshot,stats,setHour:setHourExt,showRoute,focus,fit,center,filter,setWalk,distTo,setMarks,routeLen:()=>routeLen,meKnown:()=>meKnown,setHeat,select,mePos,placeMe,inside:(x,z)=>inSlab(x,z)};

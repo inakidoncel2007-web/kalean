@@ -1,0 +1,62 @@
+name: App iPhone → TestFlight
+# Compila la app de iPhone (rama app-ios) con la web de main y la sube a App Store Connect (TestFlight).
+# Se lanza a mano: Actions → «App iPhone → TestFlight» → Run workflow.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: App (rama app-ios)
+        uses: actions/checkout@v4
+        with:
+          ref: app-ios
+      - name: Web (rama main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: web
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar la app con la web actual
+        run: |
+          npm ci
+          ./copiar-web.sh web
+          npx cap sync ios
+      - name: Comprobar que están las llaves de Apple
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for v in TEAM KID ISS P8; do if [ -z "${!v}" ]; then echo "Falta el secreto $v en GitHub (Settings → Secrets → Actions)"; exit 1; fi; done
+          mkdir -p "$RUNNER_TEMP/k" && printf '%s\n' "$P8" > "$RUNNER_TEMP/k/AuthKey.p8"
+      - name: Compilar y firmar
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Kalean.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/k/AuthKey.p8" \
+            -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS" archive
+      - name: Subir a App Store Connect (TestFlight)
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          /usr/libexec/PlistBuddy -c "Add :teamID string $TEAM" ExportOptions.plist
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Kalean.xcarchive" -exportOptionsPlist ExportOptions.plist \
+            -exportPath "$RUNNER_TEMP/out" -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/k/AuthKey.p8" \
+            -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS"
+      - name: Borrar la llave
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/k"

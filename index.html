@@ -1643,7 +1643,7 @@ function intentAdd(v,st){try{if(!v||v._pk||v.out||v.k==='sight'||v.k==='compras'
 function intentPick(){try{if(!isNow())return null;const now=Date.now(),a=JSON.parse(localStorage.getItem('k-ido')||'[]')||[];
   const ok=a.filter(x=>x&&now-x.at>=20*60000&&now-x.at<=5*3600e3&&!(myRep[x.k]&&now-myRep[x.k].at<3*3600e3)).sort((p,q)=>(q.st-p.st)||(q.at-p.at));
   for(const x of ok){const v=V.find(w=>vid(w)===x.k);if(v&&busy(v,HOUR)>0)return v}}catch(e){}return null}
-function showCard(v,fly){if(v&&v._pk){if(FOOD.cur!=='parking')foodOpen('parking');FOOD.sel=v;renderPlace(v);scene3d&&scene3d.focus(v);if(isMob())sheet('half');return}selected=v;bump(v,1);track('venue',v);intentAdd(v,0);const b=busy(v,HOUR),c=CAT[v.k],hrs=[];for(let h=8;h<30;h++)hrs.push(h);const m=walkMin(v);const {pk,qt}=peakQuiet(v);
+function showCard(v,fly){if(v&&v._pk){if(FOOD.cur!=='parking')foodOpen('parking');FOOD.sel=v;renderPlace(v);scene3d&&scene3d.focus(v);if(isMob())sheet('half');return}selected=v;bump(v,1);track('venue',v);intentAdd(v,0);try{window.__kvAt=Date.now();dispatchEvent(new Event('kalean-venue'))}catch(e){}const b=busy(v,HOUR),c=CAT[v.k],hrs=[];for(let h=8;h<30;h++)hrs.push(h);const m=walkMin(v);const {pk,qt}=peakQuiet(v);
   let tip=v.tip||'';
   if(b>=70){const alt=V.filter(o=>o!==v&&o.k===v.k&&busy(o,HOUR)>0&&busy(o,HOUR)<60).sort((x,y)=>vdist(x,v)-vdist(y,v))[0];if(alt)tip=(tip?tip+'. ':'')+`Ahora está lleno; ${alt.n} está cerca y con más sitio.`}
   if(v.sub==='disco'&&DAY==='lab'&&!v.H&&!liveOpen(v))tip=(tip?tip+'. ':'')+'Entre semana suele estar cerrada: abre de jueves a sábado.';
@@ -1709,7 +1709,7 @@ function claimDlg(v){dialog('¿Es tu local?',`<p class="note" style="margin:0">S
   const ua=navigator.userAgent||'';const IOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const IOS_SAFARI=IOS&&!/CriOS|FxiOS|EdgiOS|GSA\/|Instagram|FBAN|FBAV|Line\//.test(ua);const INAPP=/Instagram|FBAN|FBAV|Line\/|GSA\//.test(ua);
   const LS={g(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
   let framed=true;try{framed=window.top!==window}catch(e){}if(framed||window.claude)return;
-  if(ST){LS.s('p3d-installed','1');return}
+  if(ST){LS.s('p3d-installed','1');if(LS.g('p3d-icono','0')!=='1'){LS.s('p3d-icono','1');setTimeout(()=>{try{track('install',{n:'icono'})}catch(e){}},3000)}return}// la primera vez que se abre desde el icono se cuenta (solo el número)
   let visits=+LS.g('p3d-visits','0');const last=+LS.g('p3d-lastvisit','0');if(Date.now()-last>30*60000){visits++;LS.s('p3d-visits',String(visits));LS.s('p3d-lastvisit',String(Date.now()))}
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
   addEventListener('appinstalled',()=>{track('install');LS.s('p3d-installed','1');hide();toast('¡Instalada! Ya la tienes en tu pantalla de inicio')});
@@ -1725,7 +1725,8 @@ function claimDlg(v){dialog('¿Es tu local?',`<p class="note" style="margin:0">S
     b.innerHTML=`<img src="icons/icon-192.png?v=2" alt=""><div><b>Instala Kalean</b><small>${IOS?'Tenla a un toque, como una app más':'Ábrela al momento, como una app más'}</small></div><div class="ib"><button class="pri" id="iGo">${dp||!IOS?'Instalar':'Cómo'}</button><button class="x" id="iNo" aria-label="Ahora no">✕</button></div>`;
     b.hidden=false;$('iGo').onclick=install;$('iNo').onclick=()=>later(14)}
   const snooze=+LS.g('p3d-inst-snooze','0');
-  if(visits>=2&&Date.now()>snooze)setTimeout(show,25000);})();
+  // Desde la primera visita, pero cuando ya la ha usado un poco: al abrir un local o tras un minuto
+  if(Date.now()>snooze){if(visits>=2)setTimeout(show,25000);else{let done=false,tries=0;const go=()=>{if(done)return;{const w=$('welcome');if(w&&!w.hidden&&w.offsetParent&&++tries<8){setTimeout(go,5000);return}}show();const b=$('inst');if(b&&!b.hidden){done=true;return}if(++tries<6)setTimeout(go,10000);else done=true};setTimeout(go,60000);addEventListener('kalean-venue',()=>setTimeout(go,5000),{once:true});if(window.__kvAt)setTimeout(go,8000)}}})();
 
 // ===== Bienvenida según la hora (tras la entrada) =====
 // Si hay avisos reales de la gente (últimos 90 min), el aviso de entrada los enseña directamente, por encima de la estimación.

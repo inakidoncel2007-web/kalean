@@ -1095,7 +1095,8 @@ function toggleFav(v){FAV.has(v.n)?FAV.delete(v.n):FAV.add(v.n);LS.set('p3d-favs
 function pushPlug(){try{return window.Capacitor.Plugins.PushNotifications}catch(e){return null}}
 function pushAsk(){LS.set('k-push-ask',1);dialog('🔔 ¿Te avisamos?',`<p class="note" style="margin:0">Cuando alguien avise de que hay <b>mucho ambiente</b> en un sitio que tienes guardado (♥), te llega un aviso al móvil. Nada más: sin publicidad.</p><div class="btns"><button class="pri" id="puY">Sí, avísame</button><button data-close>Ahora no</button></div>`,close=>{$('puY').onclick=()=>{close();pushOn()}})}
 async function pushOn(){const P=pushPlug();if(!P)return;try{let st=await P.checkPermissions();if(st.receive!=='granted')st=await P.requestPermissions();if(st.receive!=='granted'){toast('Sin permiso: puedes activarlo en Ajustes → Kalean → Notificaciones');return}
-  if(!window.__pushL){window.__pushL=1;P.addListener('registration',t=>{LS.set('k-push-tok',t.value);pushSync()});P.addListener('pushNotificationActionPerformed',a=>{try{const n=a.notification.data&&a.notification.data.venue;const v=n&&V.find(x=>x.n===n);if(v)showCard(v,true)}catch(e){}})}
+  if(!window.__pushL){window.__pushL=1;P.addListener('registration',t=>{LS.set('k-push-tok',t.value);pushSync()});P.addListener('pushNotificationActionPerformed',a=>{try{const n=a.notification.data&&a.notification.data.venue;const v=n&&V.find(x=>x.n===n);if(!v)return;
+      const L={mucho:3,lleno:4,tranquilo:2,poco:1}[a.actionId];if(L!=null){setTimeout(()=>{report(v,L);toast('¡Gracias! Aviso enviado: '+v.n)},900)}else showCard(v,true)}catch(e){}})}
   await P.register();toast('Hecho: te avisaremos cuando haya ambiente en tus guardados')}catch(e){}}
 async function pushSync(){const tok=LS.get('k-push-tok','');if(!tok||!SB)return;try{await sbFetch('/rest/v1/rpc/kalean_push_sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tok,favs:[...FAV].slice(0,50),dev_id:DEV})})}catch(e){}}
 // Enlaces (QR, votaciones, «Ahora») que abren la app: se lleva el # a la app y se recarga como en la web
@@ -1655,7 +1656,9 @@ function openLine(v){if(v.out&&!HR(v).length)return['no','Horario no disponible'
   const nx=nextOpen(v);return['no',nx!==null?`Cerrado · abre a las ${fmtH(nx)}${nx-hx>12?' (mañana)':''}`:'Cerrado este día']}
 // Sitios que la persona ha mirado (0) o a los que ha pedido ir (1): se guardan solo en su móvil, 6 h, para preguntarle luego cómo está
 function intentAdd(v,st){try{if(!v||v._pk||v.out||v.k==='sight'||v.k==='compras')return;const now=Date.now();let a=(JSON.parse(localStorage.getItem('k-ido')||'[]')||[]).filter(x=>x&&now-x.at<216e5&&x.k!==vid(v));const o=(JSON.parse(localStorage.getItem('k-ido')||'[]')||[]).find(x=>x&&x.k===vid(v));
-  a.unshift({k:vid(v),n:v.n,at:o&&now-o.at<216e5&&o.st>=st?o.at:now,st:Math.max(st,o?o.st|0:0)});localStorage.setItem('k-ido',JSON.stringify(a.slice(0,6)))}catch(e){}}
+  a.unshift({k:vid(v),n:v.n,at:o&&now-o.at<216e5&&o.st>=st?o.at:now,st:Math.max(st,o?o.st|0:0)});localStorage.setItem('k-ido',JSON.stringify(a.slice(0,6)));if(st)pushIntent(v)}catch(e){}}
+function pushIntent(v){try{if(!APPN||!SB)return;const tok=LS.get('k-push-tok','');if(!tok)return;const h=nowInfo().h;if(!(h>=20||h<4))return;
+  sbFetch('/rest/v1/rpc/kalean_push_intent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tok,venue:v.n})}).catch(()=>{})}catch(e){}}
 function intentPick(){try{if(!isNow())return null;const now=Date.now(),a=JSON.parse(localStorage.getItem('k-ido')||'[]')||[];
   const ok=a.filter(x=>x&&now-x.at>=20*60000&&now-x.at<=5*3600e3&&!(myRep[x.k]&&now-myRep[x.k].at<3*3600e3)).sort((p,q)=>(q.st-p.st)||(q.at-p.at));
   for(const x of ok){const v=V.find(w=>vid(w)===x.k);if(v&&busy(v,HOUR)>0)return v}}catch(e){}return null}

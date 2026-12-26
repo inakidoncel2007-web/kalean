@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import UserNotifications
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -7,7 +8,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // Botones de la notificación «¿Cómo está X?»: se contesta con un toque (se abre Kalean y envía el aviso)
+        let acciones = [
+            UNNotificationAction(identifier: "mucho", title: "🔥 Mucho ambiente", options: [.foreground]),
+            UNNotificationAction(identifier: "tranquilo", title: "😌 Tranquilo", options: [.foreground]),
+            UNNotificationAction(identifier: "poco", title: "💤 Poco ambiente", options: [.foreground])
+        ]
+        let categoria = UNNotificationCategory(identifier: "KALEAN_AVISO", actions: acciones, intentIdentifiers: [], options: [])
+        UNUserNotificationCenter.current().setNotificationCategories([categoria])
         return true
     }
 

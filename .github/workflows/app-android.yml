@@ -1,0 +1,62 @@
+name: App Android → archivo para Google Play
+# Compila la app de Android (rama app-ios, carpeta android) con la web de main y deja el .aab firmado para descargar.
+# Se lanza a mano: Actions → «App Android → archivo para Google Play» → Run workflow.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: App (rama app-ios)
+        uses: actions/checkout@v4
+        with:
+          ref: app-ios
+      - name: Web (rama main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: web
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: SDK de Android 36
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - name: Preparar la app con la web actual
+        run: |
+          npm ci
+          ./copiar-web.sh web
+          npx cap sync android
+      - name: Comprobar la llave de subida
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$KSP" ]; then echo "Faltan los secretos ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD en GitHub"; exit 1; fi
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/kalean-subida.jks"
+      - name: Compilar el .aab firmado
+        working-directory: android
+        env:
+          KALEAN_KEYSTORE: ${{ runner.temp }}/kalean-subida.jks
+          KALEAN_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KALEAN_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KALEAN_KEY_ALIAS: kalean
+          KALEAN_BUILD: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease
+      - name: Borrar la llave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/kalean-subida.jks"
+      - name: Guardar el archivo para subirlo a Google Play
+        uses: actions/upload-artifact@v4
+        with:
+          name: kalean-android-${{ github.run_number }}
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 14

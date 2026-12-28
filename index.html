@@ -1117,11 +1117,11 @@ function zonaDlg(){const it=Object.entries(ZONAS).map(([k,z])=>`<button class="z
 // ===== KALEAN AHORA: eventos, novedades y (más adelante) promociones de locales =====
 // El contenido sale de ahora.json (solo cosas reales y con fuente). Lo caducado no se muestra.
 const AH={items:null,f:'todo',busy:false};const AHFAV=new Set((()=>{try{return JSON.parse(localStorage.getItem('k-ahora-fav')||'[]')}catch(e){return[]}})());
-const AHCAT={navidad:['Navidad','#e2465c'],musica:['Música','#a46bff'],familia:['Familia','#ffb02e'],fiesta:['Fiesta','#ff4fb8'],oferta:['Oferta','#2ec27e'],kalean:['Kalean','#5fe3ff']};
+const AHCAT={navidad:['Navidad','#e2465c'],musica:['Música','#a46bff'],familia:['Familia','#ffb02e'],fiesta:['Fiesta','#ff4fb8'],oferta:['Oferta','#2ec27e'],deporte:['Deporte','#3b8cff'],cultura:['Cultura','#d4a72c'],kalean:['Kalean','#5fe3ff']};
 const ahD=s=>s?new Date(s):null,ahDay=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
 const AHM=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],AHW=['dom','lun','mar','mié','jue','vie','sáb'];
 const ahHM=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-function ahWhen(it){if(!it.ini)return'';const a=ahD(it.ini),b=ahD(it.fin),now=new Date(),t0=ahDay(now);const day=d=>{const k=Math.round((ahDay(d)-t0)/864e5);return k===0?'Hoy':k===1?'Mañana':`${AHW[d.getDay()]} ${d.getDate()} ${AHM[d.getMonth()]}`};
+function ahWhen(it){if(it.cuando)return it.cuando;if(!it.ini)return'';const a=ahD(it.ini),b=ahD(it.fin),now=new Date(),t0=ahDay(now);const day=d=>{const k=Math.round((ahDay(d)-t0)/864e5);return k===0?'Hoy':k===1?'Mañana':`${AHW[d.getDay()]} ${d.getDate()} ${AHM[d.getMonth()]}`};
   if(it.solo_inicio||!b||ahDay(a).getTime()===ahDay(b).getTime())return`${day(a)} · ${ahHM(a)}`;
   if(a<=now)return`Hasta el ${b.getDate()} ${AHM[b.getMonth()]}`;return`Del ${a.getDate()} ${AHM[a.getMonth()]} al ${b.getDate()} ${AHM[b.getMonth()]}`}
 function ahTags(it){const T=[],now=new Date(),t0=ahDay(now),t1=new Date(+t0+864e5);const a=ahD(it.ini),b=ahD(it.fin);
@@ -1150,7 +1150,7 @@ async function ahRender(){const P=$('ahPane');if(!P)return;if(!AH.items){P.inner
   else if(f==='ofertas')body=sec('Ofertas de locales',of,ofEmpty);
   else if(f==='novedades')body=sec('Novedades de Kalean',nov);
   else if(f==='guardados')body=sec('Guardados',sav,'No tienes nada guardado.');
-  P.innerHTML=`<div class="ahhead"><b>Kalean Ahora</b><small>Planes, eventos y novedades en Pamplona</small></div><div class="ahfil" role="group" aria-label="Filtrar">${F.map(([k,l])=>`<button data-ahf="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>${body}<p class="ahsrc">Los eventos salen de fuentes oficiales (Ayuntamiento de Pamplona y Gobierno de Navarra); cada uno enlaza a su fuente. Las promociones de locales siempre van marcadas como «Promoción».</p>`;
+  P.innerHTML=`<div class="ahhead"><b>Kalean Ahora</b><small>Planes, eventos y novedades en Pamplona</small></div><div class="ahfil" role="group" aria-label="Filtrar">${F.map(([k,l])=>`<button data-ahf="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>${body}<p class="ahsrc">Los eventos salen de fuentes oficiales (Ayuntamiento de Pamplona, Gobierno de Navarra, Baluarte, LaLiga) y de prensa de Navarra; cada uno enlaza a su fuente. Las promociones de locales siempre van marcadas como «Promoción».</p>`;
   P.querySelectorAll('[data-ahf]').forEach(b=>b.onclick=()=>{AH.f=b.dataset.ahf;ahRender();P.scrollTop=0});
   P.querySelectorAll('[data-ah]').forEach(b=>b.onclick=()=>ahOpen(b.dataset.ah));P.querySelectorAll('[data-ahact]').forEach(b=>b.onclick=e=>{e.stopPropagation();ahAct(b.dataset.ahact)})}
 function ahAct(a){if(a==='zona')zonaDlg();else if(a==='ajustes')ajustesDlg();else if(a==='radar'){setTab('radar');if(isMob())sheet('half')}else if(a==='contacto'){const m=CONFIG.contactEmail||'';dialog('Aparece en Kalean Ahora',`<p class="note" style="margin:0 0 10px;color:var(--ink);font-size:14px">Si tienes un bar, restaurante o discoteca, u organizas eventos en Pamplona, escríbenos y te contamos cómo aparecer en Kalean Ahora.</p><p style="font-size:16px;margin:0 0 12px"><b>${esc(m)}</b></p><div class="btns"><button id="ahCopy" class="pri">Copiar el correo</button><a class="lnk" href="mailto:${esc(m)}?subject=Kalean%20Ahora">Abrir el correo</a><button data-close>Cerrar</button></div>`,close=>{$('ahCopy').onclick=async()=>{try{await navigator.clipboard.writeText(m);toast('Correo copiado')}catch(e){toast(m)}}})}}

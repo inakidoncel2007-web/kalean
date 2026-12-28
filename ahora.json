@@ -140,6 +140,101 @@
    }
   },
   {
+   "id": "viena-2027",
+   "tipo": "evento",
+   "cat": "musica",
+   "emo": "🎻",
+   "t": "Concierto de Año Nuevo de Viena",
+   "d": "Valses y polcas de Año Nuevo con el Philharmonic Ensemble, en la Sala Principal de Baluarte.",
+   "ini": "2027-01-07T19:30",
+   "fin": "2027-01-07T21:30",
+   "hor": "A las 19:30. Entradas de 34 a 69 € (29 € para movilidad reducida; 25 % de descuento para menores de 18).",
+   "lugar": "Baluarte · Sala Principal",
+   "lat": 42.8138,
+   "lon": -1.6474,
+   "fuente": {
+    "n": "Baluarte",
+    "url": "https://www.baluarte.com/es/actualidad/noticia/concierto-anio-nuevo-de-viena-philharmonic-ensemble-7enero-2027"
+   }
+  },
+  {
+   "id": "osasuna-barca-2027",
+   "tipo": "evento",
+   "cat": "deporte",
+   "emo": "⚽",
+   "t": "Osasuna – Barça en El Sadar",
+   "d": "Partido de Liga en casa. Día de ambiente en los bares de la zona y del centro.",
+   "ini": "2027-01-10T00:00",
+   "fin": "2027-01-10T23:59",
+   "cuando": "Jornada del 10 ene · día exacto y hora por confirmar",
+   "hor": "LaLiga todavía no ha fijado el día exacto ni la hora. Lo actualizaremos cuando salga.",
+   "lugar": "Estadio El Sadar",
+   "lat": 42.7967,
+   "lon": -1.637,
+   "fuente": {
+    "n": "Calendario de Liga (Noticias de Navarra)",
+    "url": "https://www.noticiasdenavarra.com/osasuna/2026/06/30/calendario-osasuna-liga-partidos-11269830.html"
+   }
+  },
+  {
+   "id": "pamplona-negra-2027",
+   "tipo": "evento",
+   "cat": "cultura",
+   "emo": "🕵️",
+   "t": "Pamplona Negra: festival de novela y cine negro",
+   "d": "13ª edición, dedicada al azar y la superstición. Charlas, mesas redondas, cine, ruta teatralizada por el Palacio del Condestable y más.",
+   "ini": "2027-01-18T00:00",
+   "fin": "2027-01-23T23:59",
+   "hor": "Casi todo es gratis; los talleres y el cine son de pago. La ruta teatralizada necesita invitación (taquilla de Baluarte).",
+   "lugar": "Baluarte y otros sitios de Pamplona",
+   "lat": 42.8138,
+   "lon": -1.6474,
+   "fuente": {
+    "n": "Baluarte",
+    "url": "https://www.baluarte.com/es/actualidad/noticia/pamplona-negra-2027-explora-la-supersticion-del-18-al-23-de-enero"
+   }
+  },
+  {
+   "id": "lucia-2027",
+   "tipo": "evento",
+   "cat": "musica",
+   "emo": "🎭",
+   "t": "Ópera «Lucia di Lammermoor»",
+   "d": "La ópera de Donizetti con la Orquesta Sinfónica de Navarra y el Coro lírico AGAO.",
+   "ini": "2027-01-29T19:30",
+   "fin": "2027-01-31T21:30",
+   "no_hay": [
+    "2027-01-30"
+   ],
+   "hor": "Viernes 29 a las 19:30 y domingo 31 a las 18:30. Entradas de 55 a 90 € (descuentos con Fundación Baluarte Joven).",
+   "lugar": "Baluarte · Sala Principal",
+   "lat": 42.8138,
+   "lon": -1.6474,
+   "fuente": {
+    "n": "Ayuntamiento de Pamplona",
+    "url": "https://www.pamplona.es/actualidad/eventos/opera-lucia-di-lammermoor-baluarte"
+   }
+  },
+  {
+   "id": "osasuna-depor-2027",
+   "tipo": "evento",
+   "cat": "deporte",
+   "emo": "⚽",
+   "t": "Osasuna – Deportivo en El Sadar",
+   "d": "Partido de Liga en casa. Día de ambiente en los bares de la zona y del centro.",
+   "ini": "2027-01-31T00:00",
+   "fin": "2027-01-31T23:59",
+   "cuando": "Jornada del 31 ene · día exacto y hora por confirmar",
+   "hor": "LaLiga todavía no ha fijado la hora definitiva. Lo actualizaremos cuando salga.",
+   "lugar": "Estadio El Sadar",
+   "lat": 42.7967,
+   "lon": -1.637,
+   "fuente": {
+    "n": "LaLiga",
+    "url": "https://www.laliga.com/partido/temporada-2026-2027-laliga-ea-sports-ca-osasuna-rc-deportivo-22"
+   }
+  },
+  {
    "id": "kalean-comarca",
    "tipo": "novedad",
    "cat": "kalean",

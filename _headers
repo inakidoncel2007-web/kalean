@@ -1,0 +1,39 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(self), camera=(), microphone=()
+  X-Frame-Options: SAMEORIGIN
+
+/pamplona.json
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=2592000
+
+/ahora.json
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=300
+
+/zonas/*
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=2592000
+
+/icons/*
+  Cache-Control: public, max-age=604800
+
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/vendor/*
+  Cache-Control: public, max-age=2592000
+
+/tex/*
+  Cache-Control: public, max-age=604800
+
+/models.json
+  Cache-Control: public, max-age=2592000
+
+/sw.js
+  Cache-Control: no-cache
+  Content-Type: application/javascript; charset=utf-8

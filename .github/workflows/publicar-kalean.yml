@@ -1,0 +1,85 @@
+name: Publicar kalean.es (Cloudflare)
+# Cada vez que se guarda un cambio en main, publica la web en Cloudflare (Worker shiny-wind-0ec5 → kalean.es y www.kalean.es).
+# Sube exactamente los mismos archivos que el ZIP de siempre. No toca dominios, DNS ni Supabase.
+# Necesita un secreto del repositorio: CLOUDFLARE_API_TOKEN (permiso «Workers Scripts: Edit»).
+# Si el secreto no está, no publica nada y avisa.
+# También se puede lanzar a mano: Actions → «Publicar kalean.es (Cloudflare)» → Run workflow.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '.github/workflows/app-*.yml'
+      - 'app-*.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-kalean
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 9d71b2c0a8eaa531cc2821d376fd140b
+    steps:
+      - name: Comprobar la llave de Cloudflare
+        id: llave
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::Falta el secreto CLOUDFLARE_API_TOKEN: no se publica nada."
+            echo "ok=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=si" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.llave.outputs.ok == 'si'
+
+      - name: Preparar los archivos (los mismos que el ZIP)
+        if: steps.llave.outputs.ok == 'si'
+        run: |
+          mkdir -p dist
+          rsync -a ./ dist/ \
+            --exclude '.git' --exclude '.github' --exclude 'dist' \
+            --exclude '.nojekyll' --exclude 'CNAME' --exclude 'app-*.yml' \
+            --exclude 'wrangler.jsonc'
+          test -f dist/index.html && test -f dist/_headers && test -f dist/pamplona.json
+          # nunca subir llaves ni secretos
+          if find dist -iname '*.jks' -o -iname '*.p8' -o -iname '*.keystore' -o -iname '.env*' | grep -q .; then
+            echo "::error::Hay un archivo de llaves dentro: no se publica."; exit 1
+          fi
+          echo "Archivos: $(find dist -type f | wc -l)"
+
+      - name: Configuración del Worker (igual que ahora en Cloudflare)
+        if: steps.llave.outputs.ok == 'si'
+        run: |
+          cat > wrangler.jsonc <<'EOF'
+          {
+            "name": "shiny-wind-0ec5",
+            "compatibility_date": "2026-12-22",
+            "workers_dev": true,
+            "preview_urls": false,
+            "assets": {
+              "directory": "./dist",
+              "html_handling": "auto-trailing-slash",
+              "not_found_handling": "none"
+            }
+          }
+          EOF
+
+      - name: Publicar en Cloudflare
+        if: steps.llave.outputs.ok == 'si'
+        run: npx --yes wrangler@4 deploy --message "GitHub ${GITHUB_SHA::7}"
+
+      - name: Comprobar que kalean.es responde
+        if: steps.llave.outputs.ok == 'si'
+        run: |
+          sleep 10
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://kalean.es/)
+          echo "kalean.es → $code"
+          [ "$code" = "200" ]

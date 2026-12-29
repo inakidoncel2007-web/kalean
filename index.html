@@ -2066,6 +2066,13 @@ const GTAOPass=LITE?null:(await imp('three/addons/postprocessing/GTAOPass.js').c
   const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xcfd8e3,500,1800);
   const camera=new THREE.PerspectiveCamera(42,W()/H(),3,7000);camera.position.set(-20,250,330);
   const controls=new MapControls(camera,renderer.domElement);controls.screenSpacePanning=false;controls.panSpeed=1.4;controls.zoomToCursor=true;controls.target.set(-10,0,60);controls.enableDamping=true;controls.addEventListener('start',()=>{flyTo=null;zoomTo=null;tiltTo=null});controls.maxPolarAngle=1.38;controls.minDistance=22;controls.maxDistance=2600;
+  // girar el mapa girando dos dedos (como Google/Apple Maps); lo de antes (mover los dos dedos a un lado, pellizcar) sigue igual
+  {const T2=new Map(),UP=new THREE.Vector3(0,1,0),el=renderer.domElement;let ang=null;const A=()=>{const [p,q]=[...T2.values()];return Math.atan2(q[1]-p[1],q[0]-p[0])};
+   el.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;T2.set(e.pointerId,[e.clientX,e.clientY]);ang=T2.size===2?A():null});
+   el.addEventListener('pointermove',e=>{if(!T2.has(e.pointerId))return;T2.set(e.pointerId,[e.clientX,e.clientY]);if(T2.size!==2||ang===null||walk||!controls.enabled)return;const a=A();let d=a-ang;if(d>Math.PI)d-=2*Math.PI;else if(d<-Math.PI)d+=2*Math.PI;ang=a;if(Math.abs(d)>.3)return;
+     const off=camera.position.clone().sub(controls.target).applyAxisAngle(UP,d);camera.position.copy(controls.target).add(off);flyTo=null;zoomTo=null;tiltTo=null});
+   const up=e=>{T2.delete(e.pointerId);ang=T2.size===2?A():null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+
   const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(W(),H(),{type:THREE.HalfFloatType,samples:4}));composer.addPass(new RenderPass(scene,camera));let gtao=null;if(GTAOPass){try{gtao=new GTAOPass(scene,camera,W(),H());gtao.updateGtaoMaterial({radius:6,distanceExponent:1.6,thickness:3,scale:1.1,samples:MOBQ?8:12});gtao.blendIntensity=.85;composer.addPass(gtao)}catch(e){gtao=null}}const bloom=new UnrealBloomPass(new THREE.Vector2(W(),H()),.2,.4,.9);composer.addPass(bloom);composer.addPass(new OutputPass());
   const sky=new Sky();sky.scale.setScalar(9000);scene.add(sky);const su=sky.material.uniforms;su.turbidity.value=4;su.rayleigh.value=1.4;su.mieCoefficient.value=.004;su.mieDirectionalG.value=.8;
   {const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;pm.dispose()}

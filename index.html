@@ -212,7 +212,7 @@ h1,h2,.num{font-family:Rajdhani,Inter,sans-serif}
 .ttk{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;margin:14px 0;padding:11px 12px;border-radius:14px;background:#0b0b0f;border:1px solid rgba(var(--fg),.12);box-shadow:inset 3px 0 0 #25f4ee,inset -3px 0 0 #fe2c55;color:var(--hi);text-decoration:none}
 .ttki{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#000;color:var(--hi);font:800 24px Inter,sans-serif;text-shadow:-2px -1px 0 #25f4ee,2px 1px 0 #fe2c55}
 .ttkt b{display:block;font-size:14.5px}.ttkt small{display:block;color:var(--ink);font-size:12px;line-height:1.35}
-.ttkb{padding:9px 14px;border-radius:9px;background:#fe2c55;color:var(--hi);font:800 12.5px Inter,sans-serif;letter-spacing:.04em}
+.ttkb{padding:9px 14px;border-radius:9px;background:#fe2c55;color:var(--hi);font:800 12.5px Inter,sans-serif;letter-spacing:.04em}.igk{margin-top:-4px;box-shadow:inset 3px 0 0 #feda75,inset -3px 0 0 #d62976}.igki{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285aeb 90%);text-shadow:none}.igkb{background:linear-gradient(90deg,#d62976,#962fbf)}
 .storyb{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:42px;margin:0 0 12px;border-radius:12px;border:1px solid rgba(255,120,200,.5);background:linear-gradient(90deg,rgba(255,92,170,.16),rgba(255,170,60,.16));color:var(--hi);font:600 14px Inter,sans-serif;cursor:pointer}
 .rank{margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,206,84,.45);background:rgba(255,206,84,.06)}.rank>b{display:block;font-size:14px;margin-bottom:4px}.rank>b small{color:var(--mute);font-weight:500;font-size:12px}
 .rank ol{list-style:none;margin:0;padding:0}.rank li{display:grid;grid-template-columns:28px 1fr auto;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--edge);font-size:13.5px}.rank li i{font-style:normal;font-size:17px;text-align:center}.rank li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank li small{color:var(--mute);font-size:12px}.rank li.me{color:#ffe08a;font-weight:700}
@@ -521,6 +521,7 @@ details#tune summary small{color:var(--mute);font-weight:400;font-size:12px;over
     <div class="gorow"><button class="go" id="go">Recomiéndame un plan</button><button class="go2" id="surprise" title="Otra propuesta distinta">🎲 Sorpréndeme</button></div>
     <div id="plan"></div>
     <a class="ttk" id="ttk" href="https://www.tiktok.com/@kalean.pamplona" target="_blank" rel="noopener"><span class="ttki" aria-hidden="true">♪</span><span class="ttkt"><b>Síguenos en TikTok</b><small>@kalean.pamplona · los sitios con más ambiente de Pamplona</small></span><span class="ttkb">SEGUIR</span></a>
+    <a class="ttk igk" id="igk" href="https://www.instagram.com/kalean.pamplona/" target="_blank" rel="noopener"><span class="ttki igki" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="#fff" stroke="none"/></svg></span><span class="ttkt"><b>Síguenos en Instagram</b><small>@kalean.pamplona · planes y ambiente en stories</small></span><span class="ttkb igkb">SEGUIR</span></a>
     <div id="cat"></div>
   </div>
   <div class="pane" data-p="ahora" hidden><div id="ahPane"></div></div>
@@ -1516,7 +1517,7 @@ let RAD=[];function renderRadar(){const cur=[...document.querySelectorAll('#tabs
   renderRadarLive();scene3d&&scene3d.setHeat(RAD.map(e=>({x:e.z.x,z:e.z.z,s:e.score,out:!!e.z.out})))}
 function goZone(n){const e=RAD.find(x=>x.z.n===n);if(!e||!scene3d)return;const l=V.filter(v=>v.zone===n&&v.k!=='compras'&&busy(v,HOUR)>0);scene3d.fit(l.length?l:[{_pos:{x:e.z.x,y:0,z:e.z.z},x:e.z.x,z:e.z.z}]);sheet('peek');toast(`${n}: ${zlvl(e.score).toLowerCase()}`)}
 $('storyBtn').onclick=()=>storyImage(null);
-$('ttk').addEventListener('click',()=>track('share',{n:'tiktok'}));
+$('ttk').addEventListener('click',()=>track('share',{n:'tiktok'}));$('igk').addEventListener('click',()=>track('share',{n:'instagram'}));
 $('radar').addEventListener('click',e=>{const zr=e.target.closest('[data-zr]');if(zr){e.stopPropagation();zoneReport(zr.dataset.zr);return}const b=e.target.closest('[data-z]');if(b)goZone(b.dataset.z)});
 $('radarMini').addEventListener('click',e=>{const lvb=e.target.closest('[data-lv]');if(lvb){showCard(V[+lvb.dataset.lv],true);return}if(e.target.closest('[data-rmx]')){try{sessionStorage.setItem('k-rmx','1')}catch(_){}const rb=e.target.closest('#rmLive');if(rb)rb.remove();return}{const nbb=e.target.closest('#rmLive[data-nb]');if(nbb){const v=V[+nbb.dataset.nb];if(v){showCard(v,true);return}}}if(e.target.closest('#rmLive')){if(isNow()&&[...REPS.keys()].some(k=>!k.startsWith('zona:')&&repsOf(k).length)){setTab('radar');sheet('full')}else{setTab('radar');sheet('half')}return}const b=e.target.closest('[data-z]');if(b)goZone(b.dataset.z)});
 

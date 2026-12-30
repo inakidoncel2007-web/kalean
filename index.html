@@ -332,7 +332,7 @@ html[data-tema=claro] .ahc{background:#fff;border-color:rgba(20,32,60,.08);box-s
 #stage{position:fixed;inset:0}#stage canvas{display:block;touch-action:none}#boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 40%,var(--s2),var(--s0));color:var(--ink);font:500 14px Inter,system-ui,sans-serif;z-index:1;transition:opacity .5s;pointer-events:none}#boot b{font:800 30px Inter,system-ui,sans-serif;color:var(--hi);letter-spacing:.5px}#boot i{display:block;width:160px;height:3px;border-radius:2px;background:var(--s3);overflow:hidden}#boot em{display:block;width:40%;height:100%;background:var(--cyan);animation:bootL 1.1s ease-in-out infinite}@keyframes bootL{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}#boot.off{opacity:0}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .lb{position:absolute;transform:translate(-50%,-100%);font-size:12px;white-space:nowrap;padding:3px 8px;border-radius:4px;background:rgba(var(--bg),.84);border:1px solid var(--edge)}
-.lb i{font-style:normal;color:var(--mute);margin-left:6px}.lb.route{border-color:var(--cyan)}
+.lb i{font-style:normal;color:var(--mute);margin-left:6px}.lb.route{border-color:var(--cyan)}.lb:has(.lvd){border-color:#ff3b30;box-shadow:0 0 0 2px rgba(255,59,48,.35),0 3px 10px rgba(0,0,0,.3)}.lvd{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff3b30;margin-right:5px;vertical-align:1px;animation:lvp 1.4s infinite}@keyframes lvp{0%{box-shadow:0 0 0 0 rgba(255,59,48,.7)}100%{box-shadow:0 0 0 7px rgba(255,59,48,0)}}
 .lb.zone{background:none;border:0;color:var(--hi);font:700 15px Rajdhani,sans-serif;letter-spacing:.04em;text-shadow:0 1px 4px #000;transform:translate(-50%,-50%)}
 .panel{position:fixed;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--edge);border-radius:10px;padding:12px 14px}
 #top{left:16px;top:16px;width:340px}
@@ -1391,33 +1391,20 @@ function tutData(){let R=(typeof RAD!=='undefined'&&RAD.length)?RAD:radarCalc(HO
 function tutSlides(){const d=tutData(),shot=TUT.shot?`<div class="ta-shot" style="background-image:url('${TUT.shot}')"></div>`:'';const fing=c=>`<span class="ta-finger ${c}"></span>`;
   const when=d.live?'ahora':'a las '+fmtH(HOUR);
   return[
-  {k:'Bienvenida',t:'Descubre Pamplona en 3D',
-   art:`${shot}<div class="ta-shade"></div><div class="ta-feat">${['🗺️ Mapa 3D','📡 Radar','📣 Avisos','🔎 Buscar','🍢 Planes'].map((x,i)=>`<span style="animation-delay:${.15+i*.12}s">${x}</span>`).join('')}</div><div class="ta-logo"><b>Kalean</b><small>Dónde hay ambiente ahora · Pamplona</small></div>`,
-   d:'Kalean te enseña los bares, restaurantes y planes de la ciudad sobre un mapa 3D, y te dice dónde hay ambiente. En un minuto te enseñamos lo más útil.'},
   {k:'Mapa 3D',t:'Muévete por la ciudad',
    art:`${shot}<div class="ta-shade" style="opacity:.5"></div>${fing('ta-drag')}<span class="ta-pin"></span>${d.v?`<span class="ta-lbl">${esc(d.v.n)}<i>${status(busy(d.v,HOUR))}</i></span>`:''}`,
-   list:[['👆',isMob()?'Arrastra con un dedo para moverte, pellizca para acercar y gira con dos dedos.':'Arrastra para moverte, usa la rueda para acercar y el clic derecho para girar.'],['📍','Toca cualquier icono para abrir la ficha del local: horario, precio, ambiente, cómo llegar y fotos.'],['🕒','Con el reloj ves cómo estará la ciudad a otra hora o el fin de semana.'],['🚶','«Pasear» te pone a pie de calle y «Dónde estoy» centra el mapa en ti.']],
+   list:[['👆',isMob()?'Un dedo para moverte, pellizca para acercar y gira con dos dedos.':'Arrastra para moverte, rueda para acercar y clic derecho para girar.'],['📍','Toca un icono para ver horario, precio, ambiente y cómo llegar.']],
    go:['Explorar el mapa',()=>{sheet('peek')}]},
   {k:'Lo que pocos conocen',hot:1,t:'El Radar de ambiente',
    art:`<span class="ta-heat" style="left:-20px;top:-30px;width:150px;height:150px;background:${zcol(d.R[0]?d.R[0].score:60)}"></span><span class="ta-heat" style="right:-30px;bottom:-40px;width:170px;height:170px;background:${zcol(d.R[1]?d.R[1].score:30)};animation-delay:1s"></span><div class="ta-rows">${d.R.length?d.R.map((e,i)=>`<div class="ta-z" style="animation-delay:${.1+i*.15}s"><b>${esc(e.z.n)}${e.live?'<span class="ta-tag">EN VIVO</span>':''}</b><span class="lv" style="color:${zcol(e.score)}">${zlvl(e.score)}</span><small>${e.open} sitios abiertos${e.trend===1?' · ↑ Más que hace 1 h':e.trend===-1?' · ↓ Menos que hace 1 h':''}</small><span class="br"><i style="--w:${Math.max(4,e.score)}%"></i></span></div>`).join(''):'<div class="ta-z"><b>Todo tranquilo a esta hora</b><small>Mueve el reloj para ver otra hora</small></div>'}</div>`,
-   d:`Te dice qué zonas tienen más ambiente y cuáles están tranquilas ${when}, si irá a más o a menos y a qué hora será el pico. En el mapa lo ves como manchas de calor.`,
-   list:[['🔴','Cuando la gente ha avisado en la última hora y media, la zona sale <b>EN VIVO</b> con datos reales.'],['🕒','Sin avisos, es una estimación con horarios y patrones habituales.'],['👉','Toca una zona para ir a ella y ver sus locales.']],
+   d:`Qué zonas tienen más ambiente ${when}. En el mapa lo ves como manchas de calor.`,
+   list:[['🔴','<b>EN VIVO</b> = avisos reales de la gente en la última hora y media. Sin avisos es solo una estimación por horarios.'],['👉','Toca una zona para ir a ella.']],
    go:['Abrir el Radar',()=>{setTab('radar');sheet('half')}]},
   {k:'Lo que pocos conocen',hot:1,t:'Avisa de cómo está un sitio',
    art:`<div class="ta-live"><div class="h"><b class="h1">¿Cómo está ahora?</b><b class="h2">🔥 Mucho ambiente <span class="ta-tag">EN VIVO</span></b></div><small>${d.v?esc(d.v.n)+' · ':''}tu aviso ayuda a todos</small><div class="ta-lv">${LVQ.map((l,i)=>`<span${i===0?' class="t"':''}>${LVE[l]} ${LVS[l]}${i===0?'<em class="ta-finger ta-tap"></em>':''}</span>`).join('')}</div></div><div class="ta-toast">¡Gracias! <span>+2 puntos</span></div>`,
-   d:'¿Estás en un bar? Con un toque dices si hay mucho ambiente, si está lleno, tranquilo o con poco ambiente, y si quieres añades detalles: música, fiesta, cola… Así el Radar y las fichas muestran el ambiente real.',
-   list:[['📍','En la ficha de cada local, arriba del todo: «¿Cómo está ahora?».'],['📡','En el Radar ves los últimos avisos de cada sitio, y puedes avisar por zonas con «¿Estás aquí?».'],['⏱️','Tu aviso se mezcla con el de otras personas y caduca en hora y media: nadie ve datos viejos.'],['★','Ganas puntos, niveles e insignias. Lo ves en «Tus aportaciones».']],
-   go:[d.v?'Probar en un local cercano':'Abrir el Radar',()=>{if(d.v){showCard(d.v,true);sheet('full');setTimeout(()=>{const l=document.querySelector('#card .cnow');if(l){l.scrollIntoView({block:'center',behavior:'smooth'});l.classList.add('tutHi');setTimeout(()=>l.classList.remove('tutHi'),2600)}},500)}else{setTab('radar');sheet('half')}}]},
-  {k:'Buscar',t:'Encuentra lo que te apetece',
-   art:`<div class="ta-flow"><div class="ta-q">🔎&nbsp;<span class="ty">pizza</span><span class="ph">bar, calle o comida</span></div><div class="ta-chips">${Object.values(CAT).slice(0,4).map(c=>`<span style="--c:${c.c}">${esc(c.n)}</span>`).join('')}</div><div class="ta-sort"><span class="on">Más cerca</span><span>Más ambiente</span><span>Abiertos</span><span>♥ Guardados</span></div></div><div class="ta-round"><span>🌯</span><span><i class="pk">P</i></span></div>`,
-   d:'Busca por nombre, calle o tipo de comida, filtra por categoría y ordena por cercanía, ambiente o lo que está abierto.',
-   list:[['♥','Guarda tus sitios favoritos con ♡ en la ficha y encuéntralos en «Guardados».'],['🌯','Los botones redondos del mapa te enseñan al momento dónde comprar un durum o dónde aparcar.']],
-   go:['Ir a Buscar',()=>{setTab('buscar');sheet('full')}]},
-  {k:'Planes',t:'Organiza tu plan en segundos',
-   art:`<div class="ta-flow"><div class="ta-exps">${EXP.slice(0,4).map((x,i)=>`<div style="animation-delay:${.1+i*.12}s"><i>${x.e}</i><b>${esc(x.t)}</b><small>${esc(x.d)}</small></div>`).join('')}</div><div class="ta-stops">${(EXP[1]||EXP[0]).steps.slice(0,2).map((st,i)=>`<div style="animation-delay:${.6+i*.15}s"><b>${fmtH((EXP[1]||EXP[0]).start+i)}</b><span>${esc(st.r)}</span></div>`).join('')}</div></div>`,
-   d:'En «Plan» eliges un tipo de salida o pides un plan rápido de pinchos, comer, fiesta, café o compras, con tu presupuesto y el ambiente que buscas.',
-   list:[['🎲','«Sorpréndeme» te da otra propuesta distinta.'],['➜','«Llévame» dibuja la ruta a pie en el mapa, y puedes compartir el plan como imagen.'],['❔','Este tutorial siempre está en el botón <b>?</b> y en «Tus aportaciones».']],
-   go:['Crear un plan',()=>{setTab('plan');sheet('full')}]}
+   d:'¿Estás en un bar? Con un toque dices cómo está: mucho ambiente, lleno, tranquilo o poco ambiente. Así todos ven el ambiente real.',
+   list:[['📍','Arriba en la ficha de cada local: «¿Cómo está ahora?».'],['⏱️','Tu aviso dura hora y media y ganas puntos.'],['❔','Buscar y Planes están en las pestañas. Este tutorial, siempre en el botón <b>?</b>.']],
+   go:[d.v?'Probar en un local cercano':'Abrir el Radar',()=>{if(d.v){showCard(d.v,true);sheet('full');setTimeout(()=>{const l=document.querySelector('#card .cnow');if(l){l.scrollIntoView({block:'center',behavior:'smooth'});l.classList.add('tutHi');setTimeout(()=>l.classList.remove('tutHi'),2600)}},500)}else{setTab('radar');sheet('half')}}]}
  ]}
 function tutRender(dir){const S=TUT.slides,i=TUT.i,x=S[i],last=i===S.length-1;if(last&&!TUT.done){TUT.done=true;try{track('tut_done')}catch(e){}}
   $('tut').innerHTML=`<div class="tw"><header><b>Cómo funciona <span>Kalean</span></b><button class="tx" id="tutX">Salir</button></header>
@@ -1448,7 +1435,7 @@ function tutAskShow(){const st=tutLS.g('k-tut');if(st==='seen'||TUT.open)return;
   if(st==='later'||n>=2){if(tutLS.g('k-tut-rem'))return;const last=+(tutLS.g('k-tut-t')||0),vis=+(tutLS.g('k-vis')||0);if(!last||Date.now()-last<3*86400000||vis<3)return;
     const busy=!$('sheetDlg').hidden||!$('welcome').hidden||!$('here').hidden||!$('inst').hidden||(isMob()&&SIDE.dataset.s==='full');if(busy)return;
     tutLS.s('k-tut-rem','1');track('tut_ask',{n:'recordatorio'});const a=$('tutAsk');
-    a.innerHTML=`<span class="ta-i">?</span><b>Un minuto y le sacas todo el partido<small class="ta-s">Radar en vivo, avisos y planes, en 6 pasos.</small></b><div class="ta-b"><button class="pri" id="taYes">Ver tutorial</button><button id="taNo">No, gracias</button></div>`;
+    a.innerHTML=`<span class="ta-i">?</span><b>Un minuto y le sacas todo el partido<small class="ta-s">Mapa, radar en vivo y avisos, en 3 pasos.</small></b><div class="ta-b"><button class="pri" id="taYes">Ver tutorial</button><button id="taNo">No, gracias</button></div>`;
     a.hidden=false;requestAnimationFrame(()=>a.classList.add('on'));$('taYes').onclick=()=>{tutSrc='recordatorio';tutOpen(0)};$('taNo').onclick=()=>{tutAskHide(true);toast('Lo tienes siempre en el botón «?»')};tutAskHide.t=setTimeout(()=>tutAskHide(false),20000);return}
   const busyUI=!$('sheetDlg').hidden||!$('welcome').hidden||!$('here').hidden||!$('inst').hidden||(isMob()&&SIDE.dataset.s==='full');if(busyUI){if(!tutAskShow.r){tutAskShow.r=1;setTimeout(tutAskShow,15000)}return}
   tutLS.s('k-tut-n',String(n+1));tutLS.s('k-tut-t',String(Date.now()));track('tut_ask',{n:'aviso'});const a=$('tutAsk');
@@ -2376,6 +2363,9 @@ const GTAOPass=LITE?null:(await imp('three/addons/postprocessing/GTAOPass.js').c
     const beam=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,1,12,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));g.add(beam);
     const ring=new THREE.Mesh(new THREE.RingGeometry(2.2,2.8,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.4;g.add(ring);
     v.obj={g,spr,beam,ring,pos};scene.add(g)});
+  // anillos rojos que laten donde hay avisos de la gente ahora mismo
+  const liveTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.strokeStyle='#ff3b30';x.lineWidth=10;x.shadowColor='#ff3b30';x.shadowBlur=12;x.beginPath();x.arc(64,64,50,0,7);x.stroke();const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+  const liveR=Array.from({length:8},()=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:liveTex,transparent:true,depthTest:false,depthWrite:false}));m.renderOrder=9;m.visible=false;scene.add(m);return m});
   // locales del mapa: un grupo de puntos por tipo
   const PTS={};Object.keys(CAT).forEach(k=>{const L=V.filter(v=>v.gen&&v.k===k);if(!L.length)return;const pos=new Float32Array(L.length*3),col=new Float32Array(L.length*3);L.forEach((v,i)=>{pos.set([v.x,v._iy,v.z],i*3);col.set([1,1,1],i*3);v.obj={pos:v._pos,pi:i,pk:k,g:{visible:true}}});
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
@@ -2512,7 +2502,9 @@ const GTAOPass=LITE?null:(await imp('three/addons/postprocessing/GTAOPass.js').c
       v.obj.beam.scale.y=2+b*.3;v.obj.beam.position.y=(2+b*.3)/2;v.obj.beam.material.opacity=(b?.22+.35*nightF:.04)*(dim?.3:1);v.obj.ring.material.opacity=(b?.85:.2)*(dim?.4:1);v.obj.spr.material.opacity=(b?1:.45)*(dim?.35:1);v.obj._s=dim?.72:1});
     Object.values(PTS).forEach(p=>p.geometry.attributes.color.needsUpdate=true);
     activeW=Math.round(Math.min(MAXW,(lite?80:180)+total*(lite?.5:1.6)*(dayF>.3?.8:1)));
-    const ranked=V.filter(v=>shown.has(v.k)&&!v.out).map(v=>[v,v._b]).sort((a,b)=>b[1]-a[1]).slice(0,4);topLbls.forEach((L,i)=>{L._v=ranked[i]&&ranked[i][1]>35?ranked[i][0]:null})}
+    const LV2=isNow()?V.filter(v=>shown.has(v.k)&&!v.out).map(v=>[v,liveInfo(v)]).filter(e=>e[1]).sort((a,b)=>b[1].li-a[1].li||b[1].last-a[1].last):[];
+    liveR.forEach((m,i)=>{const e=LV2[i];m.visible=!!e;if(e)m.position.set(e[0].x,e[0]._iy||10,e[0].z)});const lvTop=LV2.slice(0,4).map(e=>e[0]);
+    const ranked=[...lvTop.map(v=>[v,999]),...V.filter(v=>shown.has(v.k)&&!v.out&&!lvTop.includes(v)).map(v=>[v,v._b]).sort((a,b)=>b[1]-a[1])].slice(0,4);topLbls.forEach((L,i)=>{L._v=ranked[i]&&ranked[i][1]>35?ranked[i][0]:null})}
   // marcadores de búsqueda por categoría (🌯 y futuras categorías)
   const markG=new THREE.Group();markG.renderOrder=20;scene.add(markG);const markTex={};
   function setMarks(list,emo,col){while(markG.children.length)markG.remove(markG.children[0]);if(!list||!list.length)return;if(typeof col==='function'){const g={};list.forEach(v=>{const c=col(v);(g[c]=g[c]||[]).push(v)});Object.entries(g).forEach(([c,l])=>addMarks(l,emo,c));return}addMarks(list,emo,col)}
@@ -2543,6 +2535,7 @@ const GTAOPass=LITE?null:(await imp('three/addons/postprocessing/GTAOPass.js').c
   const edgePos=(e,t,off,out)=>{const ax=nx_(e.a),az=nz_(e.a),dx=nx_(e.b)-ax,dz=nz_(e.b)-az;out.set(ax+dx*t-dz/e.len*off,0,az+dz*t+dx/e.len*off);return out};
   let SVO=0;
 function tick(dt,time,inp){
+    if(liveR[0].visible){const t=performance.now()/1000;liveR.forEach((m,i)=>{if(!m.visible)return;const p=(t*.7+i*.37)%1;m.scale.setScalar(5+p*11);m.material.opacity=.9*(1-p)})}
     waterN.offset.x=(time*.012)%1;waterN.offset.y=(time*.007)%1;
     routeMat.uniforms.t.value=time;
     const cd=camera.position.distanceTo(controls.target);{const nn=walk?1:Math.min(25,Math.max(2,cd*.012));if(Math.abs(nn-camera.near)>camera.near*.15){camera.near=nn;camera.updateProjectionMatrix()}}scene.fog.near=Math.max(400,cd*1.3);scene.fog.far=Math.max(1700,cd*4);
@@ -2585,7 +2578,7 @@ function tick(dt,time,inp){
       eul.set(0,head,flap);q.setFromEuler(eul);M4.compose(tmp.set(x,y,z),q,one);wl.setMatrixAt(j,M4);eul.set(0,head+Math.PI,-flap);q.setFromEuler(eul);M4.compose(tmp,q,one);wr.setMatrixAt(j,M4)});wl.instanceMatrix.needsUpdate=true;wr.instanceMatrix.needsUpdate=true}
     if(!INTRO&&(qLvl<2||KAUTO)&&!document.hidden){const now=performance.now();qN++;if(!qT0)qT0=now;if(now-qT0>4000){const fps=qN*1000/(now-qT0);qN=0;qT0=now;lastFps=Math.round(fps);if(qSkip>0)qSkip--;else if(fps<(lite?22:28)){if(qLvl<2){qLvl++;applyQ(qLvl)}else if(fps<20)autoDone(false)}else if(KAUTO&&++qOk>=3)autoDone(true)}}
     if(!walk){controls.dampingFactor=Math.min(.6,1-Math.pow(1-.14,dt*60));controls.update()}if(lite||noBloom)renderer.render(scene,camera);else composer.render();
-    const lbl=v=>{const n=opsN(v);return`<b>${esc(v.n)}</b><i>${stV(v)}${n?` · 👥 ${n}`:''}</i>`};placed.length=0;place(meLbl,(meKnown||walk)?me.position:null,undefined,4.5);
+    const lbl=v=>{const n=opsN(v),I=liveInfo(v);if(I)return`<b><em class="lvd"></em>${esc(v.n)}</b><i>${LVE[I.li]} ${LVS[I.li]} · en vivo</i>`;return`<b>${esc(v.n)}</b><i>${stV(v)}${n?` · 👥 ${n}`:''}</i>`};placed.length=0;place(meLbl,(meKnown||walk)?me.position:null,undefined,4.5);
     place(hoverLbl,hov&&hov._pos,hov?lbl(hov):'',hov?hov._iy+4:19);
     routeLbls.forEach((L,k)=>{const v=routeVen[k];place(L,v&&v._pos,v?`<b>${routeVen.length>1?(k+1)+'. ':''}${esc(v.n)}</b>`:'',v?v._iy+4:19)});
     topLbls.forEach(L=>{const v=L._v&&L._v!==hov&&!routeVen.includes(L._v)&&L._v.k!==focusCat?L._v:null;place(L,v&&v._pos,v?lbl(v):'',v?v._iy+4:19)});

@@ -418,7 +418,7 @@ details#tune summary small{color:var(--mute);font-weight:400;font-size:12px;over
 .rmini button{flex:none;border:1px solid var(--edge);background:rgba(var(--fg),.05);color:var(--ink);border-radius:16px;padding:6px 10px;font:500 12.5px Inter,sans-serif;cursor:pointer}
 .rmini button i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .ops{display:inline-flex;align-items:center;gap:5px;margin:0 0 6px;padding:4px 10px;border-radius:999px;background:rgba(var(--acc),.12);border:1px solid rgba(var(--acc),.35);color:#cfeffd;font-size:12.5px;font-weight:600}.ops b{color:var(--hi);font-size:14px}.ops.z{background:rgba(var(--fg),.05);border-color:var(--edge);color:var(--mute);font-weight:500}.hero{display:flex;gap:8px;align-items:flex-start}.hero h3{flex:1}.fav{min-width:44px;min-height:44px;border-radius:50%;border:1px solid var(--edge);background:rgba(var(--fg),.05);color:var(--ink);font-size:20px;cursor:pointer}.fav[aria-pressed=true]{color:#ff6b81;border-color:#ff6b81}
-.openl{font-size:13.5px;margin:4px 0 0}.openl.ok{color:#9fe0b0}.openl.warn{color:#ffd2a0}.openl.no{color:var(--mute)}
+.desp{margin:-2px 0 8px;padding:7px 10px;border-radius:10px;background:rgba(255,196,0,.1);border:1px solid rgba(255,196,0,.35);color:#ffd866;font-size:13px;line-height:1.35}.openl{font-size:13.5px;margin:4px 0 0}.openl.ok{color:#9fe0b0}.openl.warn{color:#ffd2a0}.openl.no{color:var(--mute)}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 0}
 .acts a,.acts button{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--edge);background:rgba(var(--fg),.06);color:var(--ink);border-radius:8px;font:600 11.5px Inter,sans-serif;text-decoration:none;cursor:pointer}
 .acts .pri{background:var(--cyan);color:var(--onacc);border:0}.acts span{font-size:17px;line-height:1}
@@ -1644,6 +1644,8 @@ $('tabs').addEventListener('click',()=>{if(isMob()&&(SIDE.dataset.s||'peek')==='
 
 // Abierto «fuera de horario» porque la gente avisa ahora de que hay ambiente (p. ej. una apertura especial): se fía de los avisos, no se inventa horario
 function liveOpen(v){const L=isNow(HOUR)&&liveOf(v);return !!(L&&L.s/L.w>=1)}
+// días en que muchos locales cambian el horario (solo se avisa; no se inventa ningún horario)
+function diaEsp(){if(!isNow())return'';const d=new Date(),m=d.getMonth()+1,dd=d.getDate();return m===12&&dd===31?'Hoy es Nochevieja':m===1&&dd===1?'Hoy es Año Nuevo':''}
 function openLine(v){if(v.out&&!HR(v).length)return['no','Horario no disponible'];const hx=norm(HOUR);const ca=closeAt(v,HOUR);
   if(ca===null&&liveOpen(v))return['ok','Abierto ahora, según avisos de la gente · normalmente a esta hora está cerrado'];
   if(estH(v)){if(ca!==null)return['ok',`Suele estar abierto · cierre habitual ${fmtH(ca)} (horario estimado)`];const nx=nextOpen(v);return['warn',`Horario sin confirmar${nx!==null?' · suele abrir a las '+fmtH(nx):''}. Si está abierto, avisa del ambiente y lo verán todos.`]}
@@ -1667,6 +1669,7 @@ function showCard(v,fly){if(v&&v._pk){if(FOOD.cur!=='parking')foodOpen('parking'
   <span class="tag" style="--c:${c.c}">${typeName(v)} · ${'€'.repeat(v.pr)}</span>${P&&P.featured?'<span class="badge">Destacado</span>':''}${[...v.t].map(t=>`<span class="badge">${TAGN[t]}</span>`).join('')}
   <div class="note" style="margin:2px 0 0">${v.out?`Barrio de ${esc(v.out)} · fuera de esta zona del mapa, ubicación aproximada${(oz=>oz?` · <a href="#" class="zgo" data-z="${oz}">ver en 3D</a>`:'')(zonaAt(...llOf(v)))}`:`${esc(v.addr)} · ${esc(v.zone)}`}${m?` · ${m} min andando`:''}</div>
   <p class="openl ${ocl}">${otx}</p>
+  ${diaEsp()?`<p class="desp">🎉 ${diaEsp()}: el horario puede ser distinto al habitual. Fíate de los avisos en vivo.</p>`:''}
   ${cnowHTML(v)}
   <div class="phs" id="cph">${photosHTML(v,P)}</div>
   <div class="now">${stV(v,b)}${L?'<span class="livetag">EN VIVO</span>':''} <span style="font-size:14px;color:var(--mute)">${b?(L?`según ${L.n} ${L.n===1?'aviso':'avisos'}`:'estimación')+` · ${fmtH(HOUR)}`:''}</span></div>

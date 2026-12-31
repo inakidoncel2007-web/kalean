@@ -88,12 +88,40 @@ function render(d){STD=d;const T=PER==='all'&&ALL;const A=(T?ALL.acciones:d.acci
     ${r('Vieron el aviso o el recordatorio',E.tut_ask)}${r('Abrieron el tutorial',E.tut_open)}${r('Lo terminaron (llegaron al último paso)',E.tut_done,pc(E.tut_done,E.tut_open))}
     ${r('Usaron el Radar después de verlo',E.tut_radar,pc(E.tut_radar,E.tut_open))}${r('Activaron el GPS después de verlo',E.tut_gps,pc(E.tut_gps,E.tut_open))}
     <div class="sub" style="margin:6px 0 0">Personas distintas. «Abrieron» incluye a quien entra desde el botón «?» sin haber visto el aviso.</div></div>`})()}
+  <div class="box"><h2>📸 Ranking para historias de Instagram</h2><div class="sub" style="margin:0 0 8px">Crea una imagen vertical con «Los que mueven la noche» de esta semana (solo motes, ningún dato personal). Mejor publicarla el domingo por la tarde o noche: el lunes empieza una semana nueva.</div><button id="rkImg" style="font:inherit;font-weight:700;padding:10px 14px;border-radius:12px;border:0;background:linear-gradient(90deg,#ffb347,#ff5ea8);color:#1a1033;cursor:pointer">Crear imagen del ranking</button><div id="rkMsg" class="sub" style="margin-top:6px"></div></div>
   ${list(`Locales más vistos (${PL})`,T?ALL.locales:d.locales7)}
   ${list(`Zonas que más interesan (${PL})`,T?ALL.zonas:d.zonas7)}
   ${list(`Tipos de plan (${PL})`,T?ALL.planes:d.planes7,k=>k.replace(/^exp:/,''))}
   ${list(`Qué buscan (${PL})`,T?ALL.busquedas:d.busquedas7)}
   <div class="ft">Se cuenta una persona por móvil u ordenador, sin guardar nombres ni datos personales. <a href="#" id="out" style="color:var(--m)">Salir</a></div>`;
-  document.getElementById('out').onclick=e=>{e.preventDefault();try{localStorage.removeItem('k-stats-pin')}catch(_){}login()};bindTabs();const pe=document.getElementById('per');if(pe)pe.onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.p!==PER)setPer(b.dataset.p)}}
+  document.getElementById('out').onclick=e=>{e.preventDefault();try{localStorage.removeItem('k-stats-pin')}catch(_){}login()};bindTabs();{const b=document.getElementById('rkImg');if(b)b.onclick=rkImg}const pe=document.getElementById('per');if(pe)pe.onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.p!==PER)setPer(b.dataset.p)}}
+
+// ===== Imagen del ranking semanal para historias (1080×1920). Solo motes y número de avisos =====
+async function rkImg(){const msg=document.getElementById('rkMsg');msg.textContent='Preparando la imagen…';
+  try{const R=await rpc('kalean_rank',{dev_id:'panel-kalean-ranking'});const top=(R&&R.top||[]).slice(0,5);
+    if(!top.length){msg.textContent='Esta semana aún no hay nadie en el ranking. Cuando haya avisos con mote, vuelve a probar.';return}
+    try{await document.fonts.load('700 80px Rajdhani');await document.fonts.load('600 40px Inter')}catch(_){}
+    const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1e1446');g.addColorStop(.55,'#0f1d3d');g.addColorStop(1,'#2a0f2e');x.fillStyle=g;x.fillRect(0,0,W,H);
+    const glow=(cx,cy,r,col)=>{const q=x.createRadialGradient(cx,cy,0,cx,cy,r);q.addColorStop(0,col);q.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=q;x.fillRect(cx-r,cy-r,2*r,2*r)};
+    glow(880,260,520,'rgba(255,190,70,.28)');glow(160,1650,560,'rgba(190,90,255,.30)');
+    x.textAlign='center';x.textBaseline='alphabetic';
+    x.fillStyle='#fff';x.font='700 96px Rajdhani, sans-serif';x.fillText('Kalean',W/2,230);
+    x.fillStyle='#ffd866';x.font='600 40px Inter, sans-serif';x.fillText('🏆 Los que mueven la noche',W/2,330);
+    const fin=R.hasta?new Date(R.hasta+'T00:00:00'):null;if(fin)fin.setDate(fin.getDate()-1);
+    x.fillStyle='rgba(255,255,255,.7)';x.font='500 34px Inter, sans-serif';x.fillText('Pamplona · semana hasta el '+(fin?fin.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}):'domingo'),W/2,392);
+    const med=['🥇','🥈','🥉','4','5'],col=['#ffd866','#e6ecf5','#f0a868','#b9a7ff','#9fd8ff'];
+    let y=520;top.forEach((t,i)=>{const h=i<3?220:170;x.fillStyle='rgba(255,255,255,'+(i<3?.10:.06)+')';const X0=90,X1=W-90;x.beginPath();x.roundRect(X0,y,X1-X0,h-30,36);x.fill();x.strokeStyle=col[i];x.globalAlpha=.55;x.lineWidth=3;x.stroke();x.globalAlpha=1;
+      const cy=y+(h-30)/2;x.textAlign='center';x.font=(i<3?'96px':'700 64px')+' Inter, sans-serif';x.fillStyle=col[i];x.fillText(med[i],X0+110,cy+(i<3?34:22));
+      x.textAlign='left';x.fillStyle='#fff';x.font=(i<3?'700 64px':'700 52px')+' Inter, sans-serif';let nm=String(t.a);while(x.measureText(nm).width>560&&nm.length>3)nm=nm.slice(0,-2)+'…';x.fillText(nm,X0+220,cy+(i<3?4:2));
+      x.fillStyle='rgba(255,255,255,.75)';x.font='500 36px Inter, sans-serif';x.fillText(t.n+(t.n===1?' aviso':' avisos')+' de ambiente',X0+220,cy+(i<3?58:48));y+=h});
+    x.textAlign='center';x.fillStyle='#fff';x.font='700 50px Inter, sans-serif';x.fillText('¿Sales esta semana?',W/2,1650);
+    x.fillStyle='rgba(255,255,255,.8)';x.font='500 36px Inter, sans-serif';x.fillText('Avisa de cómo está tu bar y entra en el ranking',W/2,1710);
+    x.fillStyle='#ffd866';x.font='700 54px Rajdhani, sans-serif';x.fillText('kalean.es',W/2,1810);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([blob],'ranking-kalean.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Ranking Kalean'});msg.textContent='Listo. Elige Instagram y súbela a tu historia.';return}catch(e){if(e&&e.name==='AbortError'){msg.textContent='';return}}}
+    const u=URL.createObjectURL(blob);msg.innerHTML='<img src="'+u+'" style="width:100%;max-width:270px;border-radius:12px;display:block;margin:6px 0" alt="Imagen del ranking"><a href="'+u+'" download="ranking-kalean.png" style="color:var(--m)">Descargar la imagen</a> · en el iPhone, mantén pulsada la imagen y elige «Guardar en Fotos».';
+  }catch(e){msg.textContent='No se ha podido crear: '+(e&&e.message||e)}}
 
 // ===== Revisar aportaciones (correcciones, fotos, solicitudes) =====
 const H=()=>({apikey:K,...(/^eyJ/.test(K)?{Authorization:'Bearer '+K}:{}),'Content-Type':'application/json'});

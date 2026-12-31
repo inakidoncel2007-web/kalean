@@ -784,7 +784,7 @@ const zonaXY=(x,z,skip=ZONA)=>{let b=null,bm=0;for(const k in ZONAS){if(k===skip
 const zonaAt=(la,lo,skip=ZONA)=>zonaXY((lo+1.644)*Math.cos(42.8165*Math.PI/180)*111320,-(la-42.8165)*110574,skip);
 {const t=document.getElementById('zonaTxt');if(t)t.textContent=ZONAS[ZONA].s}
 let LASTG=null;function zonaGo(z,auto){try{localStorage.setItem('k-zona',z);if(!auto)localStorage.setItem('k-zona-man',JSON.stringify({t:Date.now(),p:LASTG}));sessionStorage.setItem('k-loc1','1')}catch(e){}location.replace(location.pathname)}
-const D=await fetch(ZC?'pamplona.json?v=19':'zonas/'+ZONA+'.json?v=2').then(r=>{if(!r.ok)throw new Error('plano '+r.status);return r.json()}).catch(e=>{const b=document.getElementById('bootT');if(b)b.textContent='No se ha podido descargar el plano. Revisa la conexión y recarga la página.';throw e});
+const D=await fetch(ZC?'pamplona.json?v=19':'zonas/'+ZONA+'.json?v=3').then(r=>{if(!r.ok)throw new Error('plano '+r.status);return r.json()}).catch(e=>{const b=document.getElementById('bootT');if(b)b.textContent='No se ha podido descargar el plano. Revisa la conexión y recarga la página.';throw e});
 const LL=(lat,lon)=>[(lon-D.lon0)*D.kx,-(lat-D.lat0)*D.kz];
 const nz=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!['bar','cafe','restaurante','taberna','asador','hosteria','la','el','de','los','las','y','cafeteria','discoteca','shop'].includes(w)).join(' ');
 const POI=D.POI;const byName=new Map(POI.map(p=>[p.n,p]));
@@ -808,7 +808,7 @@ for(let i=V.length-1;i>=0;i--){const v=V[i];let p=null;
 const CUI={pizza:'pizzería',burger:'hamburguesas',sushi:'sushi',japanese:'japonés',kebab:'kebab',italian:'italiano',spanish:'cocina española',regional:'cocina navarra',tapas:'pinchos',chinese:'chino',mexican:'mexicano',vegetarian:'vegetariano',vegan:'vegano',coffee_shop:'cafetería',ice_cream:'heladería',churros:'churrería',chocolate:'chocolatería',sandwich:'bocadillos',asian:'asiático',indian:'indio',thai:'tailandés',seafood:'marisco',steak_house:'carne a la brasa',crepe:'crepes',empanada:'empanadas'};
 const SHOPN={clothes:'Moda',shoes:'Zapatería',gift:'Regalos',books:'Librería',bakery:'Panadería',jewelry:'Joyería',confectionery:'Pastelería',sports:'Deportes',optician:'Óptica',department_store:'Grandes almacenes',deli:'Delicatessen',wine:'Vinoteca',cosmetics:'Cosmética',chocolate:'Chocolatería',interior_decoration:'Decoración',fabric:'Tejidos',tailor:'Sastrería',butcher:'Carnicería',pastry:'Pastelería',bag:'Bolsos',toys:'Juguetería',perfumery:'Perfumería',music:'Música',art:'Arte',boutique:'Moda',leather:'Piel',watches:'Relojería',beverages:'Bebidas',cheese:'Quesería',florist:'Floristería',craft:'Artesanía',stationery:'Papelería',outdoor:'Montaña'};
 const hsh=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return((h>>>0)%1000)/1000};
-const zoneTxt=z=>z<-30?'del Casco Viejo':'del Ensanche';
+const zoneTxt=z=>ZC?(z<-30?'del Casco Viejo':'del Ensanche'):('de '+ZONAS[ZONA].s);
 // servicios del local según OpenStreetMap (bit a bit): terraza, accesible, vegetariano, vegano, sin gluten, para llevar, aire, cerveza artesana, wifi
 const FEAT=[[1,'☀️','Terraza'],[2,'♿','Accesible'],[4,'♿','Acceso con dificultad'],[8,'🥗','Opciones vegetarianas'],[16,'🌱','Opciones veganas'],[32,'🌾','Sin gluten'],[64,'🥡','Para llevar'],[128,'❄️','Aire acondicionado'],[256,'🍺','Cerveza artesana'],[512,'📶','Wifi']];
 const featOf=v=>{const o=v.osm;let f=(o&&o.f)|0;if(o&&o.ter==='yes')f|=1;return FEAT.filter(([b])=>f&b)};
@@ -1261,7 +1261,7 @@ const nq=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,
 const hayOf=v=>v._hay||(v._hay=nq([v.n,v.addr,CAT[v.k].n,typeName(v),v.cu||'',v.zone,v.why,v.pedir||'',[...v.t].map(t=>TAGN[t]).join(' '),featOf(v).map(x=>x[2]).join(' ')].join(' ')));
 // ===== Buscar en otras zonas: si en tu zona no hay nada, mira en el índice de nombres (buscar.json) y te lleva a la zona donde está =====
 let BIDX=null,BIDXp=null;
-function otraZona(tk){if(!BIDX){if(!BIDXp)BIDXp=fetch('buscar.json?v=1').then(r=>r.ok?r.json():null).then(d=>{const n={};for(const z in (d||{}))if(Array.isArray(d[z]))n[z]=d[z].map(x=>[x,nq(x)]);BIDX={_n:n};renderList()}).catch(()=>{BIDX={_n:{}};renderList()});return '<p class="note">Buscando en otras zonas…</p>'}
+function otraZona(tk){if(!BIDX){if(!BIDXp)BIDXp=fetch('buscar.json?v=2').then(r=>r.ok?r.json():null).then(d=>{const n={};for(const z in (d||{}))if(Array.isArray(d[z]))n[z]=d[z].map(x=>[x,nq(x)]);BIDX={_n:n};renderList()}).catch(()=>{BIDX={_n:{}};renderList()});return '<p class="note">Buscando en otras zonas…</p>'}
   const out=[],seen=new Set();for(const z in BIDX._n){if(z===ZONA||!ZONAS[z])continue;for(const [n,h] of BIDX._n[z]){if(!seen.has(h)&&tk.every(w=>h.includes(w))){seen.add(h);out.push([z,n]);if(out.length>=4)break}}if(out.length>=4)break}
   if(!out.length)return '';return out.map(([z,n])=>`<button class="more zgo zgoq" data-z="${z}" data-q="${esc(n)}">📍 «${esc(n)}» está en la zona ${esc(ZONAS[z].s)} · toca para ir</button>`).join('')}
 

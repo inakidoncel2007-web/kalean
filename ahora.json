@@ -21,7 +21,9 @@
    "no_hay": [
     "2026-12-25",
     "2027-01-01"
-   ]
+   ],
+   "img": "fotos/plaza-castillo.jpg",
+   "imgc": "Krzysztof Golik · CC BY-SA 4.0 · Wikimedia Commons"
   },
   {
    "id": "pista-hielo-2026",
@@ -39,7 +41,9 @@
    "fuente": {
     "n": "Visit Navarra (Gobierno de Navarra)",
     "url": "https://www.visitnavarra.es/es/w/navidad-en-pamplona"
-   }
+   },
+   "img": "fotos/plaza-castillo.jpg",
+   "imgc": "Krzysztof Golik · CC BY-SA 4.0 · Wikimedia Commons"
   },
   {
    "id": "concierto-spolem-girls-2026",
@@ -118,7 +122,9 @@
    "fuente": {
     "n": "Visit Navarra (Gobierno de Navarra)",
     "url": "https://www.visitnavarra.es/es/w/navidad-en-pamplona"
-   }
+   },
+   "img": "fotos/plaza-castillo.jpg",
+   "imgc": "Krzysztof Golik · CC BY-SA 4.0 · Wikimedia Commons"
   },
   {
    "id": "reyes-2027",
@@ -137,7 +143,9 @@
    "fuente": {
     "n": "Visit Navarra (Gobierno de Navarra)",
     "url": "https://www.visitnavarra.es/es/w/navidad-en-pamplona"
-   }
+   },
+   "img": "fotos/plaza-consistorial.jpg",
+   "imgc": "Joanbanjo · Wikimedia Commons"
   },
   {
    "id": "viena-2027",
@@ -155,7 +163,9 @@
    "fuente": {
     "n": "Baluarte",
     "url": "https://www.baluarte.com/es/actualidad/noticia/concierto-anio-nuevo-de-viena-philharmonic-ensemble-7enero-2027"
-   }
+   },
+   "img": "fotos/baluarte.jpg",
+   "imgc": "Wikimedia Commons"
   },
   {
    "id": "osasuna-barca-2027",
@@ -174,7 +184,9 @@
    "fuente": {
     "n": "Calendario de Liga (Noticias de Navarra)",
     "url": "https://www.noticiasdenavarra.com/osasuna/2026/06/30/calendario-osasuna-liga-partidos-11269830.html"
-   }
+   },
+   "img": "fotos/sadar.jpg",
+   "imgc": "Visma17 · Wikimedia Commons"
   },
   {
    "id": "pamplona-negra-2027",
@@ -192,7 +204,9 @@
    "fuente": {
     "n": "Baluarte",
     "url": "https://www.baluarte.com/es/actualidad/noticia/pamplona-negra-2027-explora-la-supersticion-del-18-al-23-de-enero"
-   }
+   },
+   "img": "fotos/baluarte.jpg",
+   "imgc": "Wikimedia Commons"
   },
   {
    "id": "lucia-2027",
@@ -213,7 +227,9 @@
    "fuente": {
     "n": "Ayuntamiento de Pamplona",
     "url": "https://www.pamplona.es/actualidad/eventos/opera-lucia-di-lammermoor-baluarte"
-   }
+   },
+   "img": "fotos/baluarte.jpg",
+   "imgc": "Wikimedia Commons"
   },
   {
    "id": "osasuna-depor-2027",
@@ -232,7 +248,9 @@
    "fuente": {
     "n": "LaLiga",
     "url": "https://www.laliga.com/partido/temporada-2026-2027-laliga-ea-sports-ca-osasuna-rc-deportivo-22"
-   }
+   },
+   "img": "fotos/sadar.jpg",
+   "imgc": "Visma17 · Wikimedia Commons"
   },
   {
    "id": "kalean-comarca",

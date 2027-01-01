@@ -411,6 +411,7 @@ details#tune summary small{color:var(--mute);font-weight:400;font-size:12px;over
 @media (prefers-reduced-motion:reduce){#lvPill i{animation:none}}
 .lvlist{display:grid;gap:6px;margin-top:8px}.lvlist button{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;text-align:left;padding:9px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:inherit;font:inherit;cursor:pointer}
 .lvlist .e{font-size:20px}.lvlist small{display:block;opacity:.7;font-size:12px}.lvlist .t{font-size:12px;opacity:.6;white-space:nowrap}
+.fmbtn{all:unset;box-sizing:border-box;display:block;width:100%;margin-top:8px;padding:9px 12px;border-radius:12px;text-align:center;font-weight:700;font-size:14px;cursor:pointer;color:#fff;background:linear-gradient(90deg,rgba(95,227,255,.18),rgba(180,92,255,.22));border:1px solid rgba(180,92,255,.45)}
 .ncast{display:grid;gap:1px;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(95,227,255,.10),rgba(180,92,255,.14));border:1px solid rgba(95,227,255,.25)}.ncast b{font-size:14px}.ncast span{font-size:13px;opacity:.9}.ncast small{font-size:11px;opacity:.6}
 .plan{margin-top:12px;border:1px solid rgba(var(--acc),.35);border-radius:10px;overflow:hidden}
 .plan header{padding:10px 12px;background:rgba(var(--acc),.08)}.plan header b{font:700 18px Rajdhani,sans-serif;display:block}.plan header small{color:var(--mute)}
@@ -1499,8 +1500,8 @@ function cnowHTML(v){if(v.k==='sight')return '';const now=Date.now(),k=vid(v),R=
     if(!mine.x&&now-mine.at<REP_TAGW&&mine.l>0)h+=`<div class="cnx"><small>¿Añades algo más? <i>(opcional)</i></small><div class="cnxb" id="cnx">${XT.map(t=>`<button data-x="${t[0]}" aria-pressed="${!!(TAGSEL&t[0])}">${t[1]} ${t[2]}</button>`).join('')}</div><button class="cnok" id="cnxOk" ${TAGSEL?'':'disabled'}>Añadir al aviso</button></div>`}
   else{h+=`<p class="cnask">${R.length?'¿Estás aquí? Actualízalo con un toque':'¿Estás aquí? Sé el primero en avisar'} <span>+2 puntos</span></p><div class="qrep" id="rep">${LVQ.map(l=>`<button data-l="${l}"><span>${LVE[l]}</span>${LVS[l]}</button>`).join('')}</div><button class="lnk cncl" data-l="0">¿Está cerrado ahora mismo?</button>`}
   if(R.length)h+=`<details class="cnl"${R.length<=3?' open':''}><summary>Avisos recientes (${R.length})</summary>${R.slice(0,6).map(r=>`<div><span><i class="who">${r.me?'Tú':'Un usuario'}:</i> ${LVE[r.l]} ${LVS[r.l]}${r.x?' · '+tagsTxt(r.x):''}</span><small>${agoTxt(now-r.at)}</small></div>`).join('')}</details>`;
-  h+=`<small id="repmsg"></small><button class="kme" id="kme">${kLine()}</button></section>`;return h}
-function cnowBind(v){const c=$('cnow');if(!c)return;
+  h+=`${(mk=>mk&&Date.now()-mk.at<5400000?'<button class="fmbtn" id="cfoto" type="button">📷 Foto con el marco de Kalean para tu story</button>':'')(myRep[vid(v)])}<small id="repmsg"></small><button class="kme" id="kme">${kLine()}</button></section>`;return h}
+function cnowBind(v){{const fb=$('cfoto');if(fb)fb.onclick=()=>fotoMarco(v)}const c=$('cnow');if(!c)return;
   c.querySelectorAll('#rep button,.cncl').forEach(bt=>bt.onclick=()=>{c.querySelectorAll('#rep button').forEach(b=>b.disabled=true);TAGSEL=0;report(v,+bt.dataset.l)});
   if($('cnNow'))$('cnNow').onclick=()=>{$('nowBtn').click();setTimeout(()=>showCard(v),300)};
   if($('cnx'))$('cnx').onclick=e=>{const b=e.target.closest('button');if(!b)return;TAGSEL^=+b.dataset.x;b.setAttribute('aria-pressed',!!(TAGSEL&+b.dataset.x));$('cnxOk').disabled=!TAGSEL};
@@ -1535,11 +1536,11 @@ function wxLoad(){if(WX||WXp)return;try{const c=JSON.parse(sessionStorage.getIte
 function wxAt(hh){if(!WX||!WX.time)return null;const d=new Date();if(d.getHours()<7)d.setDate(d.getDate()-1);if(hh>=24){d.setDate(d.getDate()+1);hh-=24}
   const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}T${String(Math.floor(hh)).padStart(2,'0')}:00`;const i=WX.time.indexOf(k);if(i<0)return null;
   const c=WX.weather_code[i],night=Math.floor(hh)>=20||Math.floor(hh)<8;const e=c===0?(night?'🌙':'☀️'):c<=3?'⛅':c<=48?'🌫️':c<=67?'🌧️':c<=77?'❄️':c<=82?'🌦️':'⛈️';return {t:Math.round(WX.temperature_2m[i]),p:WX.precipitation_probability[i],e}}
-function nocheCast(){if(!isNow())return '';wxLoad();const sc=h=>{let m=0;try{for(const z of ZONESD){const r=zoneScore(ZV.get(z.n)||[],h,true);if(r&&r.score>m)m=r.score}}catch(e){}return m};
+function nocheData(){if(!isNow())return null;wxLoad();const sc=h=>{let m=0;try{for(const z of ZONESD){const r=zoneScore(ZV.get(z.n)||[],h,true);if(r&&r.score>m)m=r.score}}catch(e){}return m};
   const F=V.filter(v=>!v.out&&v.k==='fiesta');const fs=h=>{const a=F.map(v=>busySim(v,h)).sort((p,q)=>q-p).slice(0,25);return a.length?a.reduce((x,y)=>x+y,0)/a.length:0};
   const nh=norm(nowInfo().h);let best=null,fv=-1;for(let h=Math.max(21,Math.ceil(nh*2)/2);h<=30;h+=.5){const v=fs(h);if(v>fv){fv=v;best=h}}const bv=best==null?0:sc(best);
-  if(best==null||fv<3)return `<div class="ncast"><b>🌙 Esta noche</b><span>Poco movimiento previsto</span></div>`;
-  const w=wxAt(best);const live=V.filter(v=>liveInfo(v)).length;
+  if(best==null||fv<3)return {best:null};return {best,w:wxAt(best),live:V.filter(v=>liveInfo(v)).length}}
+function nocheCast(){const D=nocheData();if(!D)return '';if(D.best==null)return `<div class="ncast"><b>🌙 Esta noche</b><span>Poco movimiento previsto</span></div>`;const best=D.best,w=D.w,live=D.live;
   return `<div class="ncast"><b>🌙 Esta noche</b><span>Lo mejor hacia las <b>${fmtH(best)}</b>${w?` · ${w.e} ${w.t}°${w.p!=null?` · lluvia ${w.p} %`:''}`:''}${live?` · 🔴 ${live} ${live===1?'aviso':'avisos'} en vivo`:''}</span><small>Estimación con horarios${live?' y avisos':''}${w?' · Tiempo: Open-Meteo':''}</small></div>`}
 
 function festivo(){if(!isNow())return '';const d=new Date(Date.now()-6*3600e3),m=d.getMonth()+1,dd=d.getDate();return m===1&&dd===1?'Año Nuevo':m===1&&dd===6?'Reyes':m===12&&dd===25?'Navidad':''}
@@ -1561,7 +1562,7 @@ let RAD=[];function renderRadar(){const cur=[...document.querySelectorAll('#tabs
   $('radar').innerHTML=(RAD.some(e=>e.ser)?'<div class="blg zlg"><span><i style="--c:#3dd68c"></i>Tranquilo</span><span><i style="--c:#ffd23f"></i>Animado</span><span><i style="--c:#ff9f1c"></i>Muy animado</span><span><i style="--c:#ff5c5c"></i>A tope</span><span><i class="nw"></i>Hora elegida</span><span><i class="fu"></i>Aún no ha llegado</span></div>':'')+RAD.map(e=>`<button class="zone" data-z="${esc(e.z.n)}"><span><b>${esc(e.z.n)}</b>${e.live?'<span class="livetag">EN VIVO</span>':''}${live&&!e.z.out?`<span class="zrep" data-zr="${esc(e.z.n)}">¿Estás aquí?</span>`:''}<small>${e.open} sitios abiertos${e.top.length?' · '+e.top.map(v=>esc(v.n)).join(', '):''}${e.z.out?' · fuera del plano 3D':''}</small><small>${e.trend===1?'↑ Más que hace 1 h':e.trend===-1?'↓ Menos que hace 1 h':e.trend===0?'→ Igual que hace 1 h':''} · ${e.conf}</small></span><span class="lvl" style="color:${zcol(e.score)}">${zlvE(e)}</span>${e.ser?zChart(e):`<span class="bar"><i style="width:${Math.max(3,e.score)}%;background:${zcol(e.score)}"></i></span>`}</button>`).join('');
   renderRadarLive();scene3d&&scene3d.setHeat(RAD.map(e=>({x:e.z.x,z:e.z.z,s:e.score,out:!!e.z.out})))}
 function goZone(n){const e=RAD.find(x=>x.z.n===n);if(!e||!scene3d)return;const l=V.filter(v=>v.zone===n&&v.k!=='compras'&&busy(v,HOUR)>0);scene3d.fit(l.length?l:[{_pos:{x:e.z.x,y:0,z:e.z.z},x:e.z.x,z:e.z.z}]);sheet('peek');toast(`${n}: ${zlvE(e).toLowerCase()}`)}
-$('storyBtn').onclick=()=>storyImage(null);
+$('storyBtn').onclick=()=>dialog('Compartir en tus stories',`<div class="btns" style="flex-direction:column"><button class="pri" id="sbFm">📷 Hazte una foto con el marco de Kalean</button><button id="sbSt">📊 Imagen con el ambiente de las zonas</button><button data-close>Cancelar</button></div><p class="note">La foto no sale de tu móvil: el marco se pone aquí mismo.</p>`,close=>{$('sbFm').onclick=()=>{close();fotoMarco(null)};$('sbSt').onclick=()=>{close();storyImage(null)}});
 $('ttk').addEventListener('click',()=>track('share',{n:'tiktok'}));$('igk').addEventListener('click',()=>track('share',{n:'instagram'}));
 $('radar').addEventListener('click',e=>{const zr=e.target.closest('[data-zr]');if(zr){e.stopPropagation();zoneReport(zr.dataset.zr);return}const b=e.target.closest('[data-z]');if(b)goZone(b.dataset.z)});
 $('radarMini').addEventListener('click',e=>{if(e.target.closest('[data-lvall]')){lvList();return}const lvb=e.target.closest('[data-lv]');if(lvb){showCard(V[+lvb.dataset.lv],true);return}if(e.target.closest('[data-rmx]')){try{sessionStorage.setItem('k-rmx','1')}catch(_){}const rb=e.target.closest('#rmLive');if(rb)rb.remove();return}{const nbb=e.target.closest('#rmLive[data-nb]');if(nbb){const v=V[+nbb.dataset.nb];if(v){showCard(v,true);return}}}if(e.target.closest('#rmLive')){if(isNow()&&[...REPS.keys()].some(k=>!k.startsWith('zona:')&&repsOf(k).length)){setTab('radar');sheet('full')}else{setTab('radar');sheet('half')}return}const b=e.target.closest('[data-z]');if(b)goZone(b.dataset.z)});
@@ -1742,7 +1743,7 @@ function showCard(v,fly){if(v&&v._pk){if(FOOD.cur!=='parking')foodOpen('parking'
   <div class="srcs">Datos: ${v.gen?'OpenStreetMap (sin revisar por Kalean)':'ficha revisada por Kalean'}${v.H?' · horario de OpenStreetMap':''} · ambiente ${L?'con avisos en vivo':'estimado'} · ${v.out||v.approx?'ubicación aproximada':'ubicación real'}.<br><button id="cbad">¿Algo está mal?</button> · <button id="cown">¿Es tu local?</button> · <a href="#" class="privL" style="color:inherit">privacidad</a></div>`;
   $('cgo').onclick=()=>{NAVT=Date.now();track('route',v);intentAdd(v,1);goRoute([v]);sheet('peek')};$('cmap').onclick=()=>{scene3d&&scene3d.focus(v);sheet('peek')};
   {const cv=$('cvote');if(cv)cv.onclick=()=>vtCreate([v])}$('cfav').onclick=()=>{toggleFav(v);const f=$('cfav');f.setAttribute('aria-pressed',FAV.has(v.n));f.textContent=FAV.has(v.n)?'♥':'♡'};
-  $('cshare').onclick=()=>dialog('Compartir '+v.n,`<div class="btns" style="flex-direction:column"><button class="pri" id="shSt">📸 Imagen para tus stories</button><button id="shCp">📋 Copiar dirección y cómo llegar</button><button data-close>Cancelar</button></div>`,close=>{$('shSt').onclick=()=>{close();storyImage(v)};$('shCp').onclick=()=>{close();copyText(`${v.n} (${typeName(v)}) · ${v.addr}, Pamplona\nCómo llegar: ${gdir(v)}`)}});
+  $('cshare').onclick=()=>dialog('Compartir '+v.n,`<div class="btns" style="flex-direction:column"><button class="pri" id="shFm">📷 Foto con el marco de Kalean</button><button id="shSt">📸 Imagen para tus stories</button><button id="shCp">📋 Copiar dirección y cómo llegar</button><button data-close>Cancelar</button></div>`,close=>{$('shFm').onclick=()=>{close();fotoMarco(v)};$('shSt').onclick=()=>{close();storyImage(v)};$('shCp').onclick=()=>{close();copyText(`${v.n} (${typeName(v)}) · ${v.addr}, Pamplona\nCómo llegar: ${gdir(v)}`)}});
   if($('ctel'))$('ctel').onclick=()=>copyText(v.osm.tel);
   $('cbad').onclick=()=>feedbackDlg(v);{const cv=$('carVer'),N=cv&&pkNear(v);if(cv&&N)cv.onclick=()=>showCard(N.p,true);['carPk','carVen'].forEach(id=>{const a=$(id);if(a)a.addEventListener('click',()=>track('route',{n:'coche'}))})}[['taxTel','taxi'],['taxUber','uber'],['taxBolt','bolt']].forEach(([id,n])=>{const a=$(id);if(a)a.addEventListener('click',ev=>{track('route',{n});intentAdd(v,1);if(n==='taxi')return;const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/.test(navigator.userAgent);if(!ios&&!and)return;ev.preventDefault();
   const store=n==='uber'?(ios?'https://apps.apple.com/es/app/id368677368':'https://play.google.com/store/apps/details?id=com.ubercab'):(ios?'https://apps.apple.com/es/app/id675033630':'https://play.google.com/store/apps/details?id=ee.mtakso.client');
@@ -1910,14 +1911,77 @@ async function sharePlanImage(){if(!PLAN||!PLAN.stops||!PLAN.stops.length||!scen
   const u=URL.createObjectURL(blob);dialog('Tu plan en imagen',`<img src="${u}" alt="Imagen del plan" style="width:100%;border-radius:10px;display:block"><p class="note">Mantén pulsada la imagen para guardarla o compartirla.</p><div class="btns"><a class="pri" href="${u}" download="plan-kalean.jpg" style="display:grid;place-items:center;text-decoration:none;min-height:42px;border-radius:8px;background:var(--cyan);color:#04111d;font-weight:700">Descargar</a><button data-close>Cerrar</button></div>`)}
 // ===== Imagen vertical para stories (Instagram, WhatsApp…). Lo «en vivo» solo sale si hay avisos reales; si no, se dice que es una previsión =====
 function cvFit(c,t,maxW){t=String(t);if(c.measureText(t).width<=maxW)return t;while(t.length>1&&c.measureText(t+'…').width>maxW)t=t.slice(0,-1);return t+'…'}
+// ===== Foto con marco de Kalean: la persona elige o hace una foto y se le pone un marco para sus stories. La foto no sale del móvil. =====
+function fotoMarco(v){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.style.display='none';document.body.appendChild(inp);
+  inp.onchange=async()=>{const f=inp.files&&inp.files[0];inp.remove();if(!f)return;toast('Poniendo el marco…');track('share',{n:'marco',v:v?v.n:''});
+    try{const url=URL.createObjectURL(f);const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url});
+      const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;let c=cv.getContext('2d');c.textBaseline='top';
+      URL.revokeObjectURL(url);
+      // ===== Entrada de discoteca de Kalean =====
+      const rr=(x,y,ww,hh,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+ww,y,x+ww,y+hh,r);c.arcTo(x+ww,y+hh,x,y+hh,r);c.arcTo(x,y+hh,x,y,r);c.arcTo(x,y,x+ww,y,r);c.closePath()};
+      const BG='#0b0e1a',INK='#0d1222',PAPER='#f3eee4',CY='#19b9d8';
+      c.fillStyle=BG;c.fillRect(0,0,W,H);
+      // fondo: la misma foto muy desenfocada y oscura, sin luces de colores
+      {const sm=document.createElement('canvas');sm.width=54;sm.height=96;const sx=sm.getContext('2d');const k=Math.max(54/im.width,96/im.height);sx.drawImage(im,(54-im.width*k)/2,(96-im.height*k)/2,im.width*k,im.height*k);
+       c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';try{c.filter='blur(18px)'}catch(e){}c.drawImage(sm,-60,-60,W+120,H+120);c.restore();try{c.filter='none'}catch(e){}
+       c.fillStyle='rgba(6,8,14,.62)';c.fillRect(0,0,W,H);
+       const vg=c.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');c.fillStyle=vg;c.fillRect(0,0,W,H);
+       for(let i=0;i<5000;i++){c.fillStyle=`rgba(255,255,255,${Math.random()*.035})`;c.fillRect(Math.random()*W,Math.random()*H,1.5,1.5)}}
+      const TX=64,TY=150,TW=W-128,PH=1130,SH=500,TH=PH+SH,PY=TY+PH,NR=34;const main=c,tk=document.createElement('canvas');tk.width=W;tk.height=H;c=tk.getContext('2d');c.textBaseline='top';
+      // foto (parte de arriba de la entrada)
+      c.save();rr(TX,TY,TW,TH,26);c.clip();c.beginPath();c.rect(TX,TY,TW,PH);c.clip();
+      {const sc=Math.max(TW/im.width,PH/im.height),w=im.width*sc,h=im.height*sc;c.drawImage(im,TX+(TW-w)/2,TY+(PH-h)/2,w,h)}
+      {const g=c.createLinearGradient(0,TY,0,TY+200);g.addColorStop(0,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(TX,TY,TW,200)}
+      c.restore();
+      // papel con textura
+      c.save();rr(TX,TY,TW,TH,26);c.clip();c.fillStyle=PAPER;c.fillRect(TX,PY,TW,SH);
+      let sd=0;for(const ch of (v?v.n:'kalean'))sd=(sd*31+ch.charCodeAt(0))>>>0;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
+      for(let i=0;i<2600;i++){c.fillStyle=`rgba(80,60,30,${.03+rnd()*.05})`;c.fillRect(TX+rnd()*TW,PY+rnd()*SH,1.6,1.6)}
+      c.fillStyle=CY;c.fillRect(TX,PY,TW,10);c.restore();
+      // muescas y línea perforada
+      const NX=TX+TW-250;c.save();c.globalCompositeOperation='destination-out';
+      [[TX,PY],[TX+TW,PY]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,NR,0,7);c.fill()});
+      [[NX,TY+TH],[NX,PY]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,20,0,7);c.fill()});c.restore();
+      c.strokeStyle='rgba(13,18,34,.35)';c.lineWidth=4;c.setLineDash([2,14]);c.lineCap='round';c.beginPath();c.moveTo(NX,PY+30);c.lineTo(NX,TY+TH-30);c.stroke();c.setLineDash([]);
+      // sello «Kalean» sobre la foto
+      c.fillStyle='#fff';c.font='700 58px Rajdhani, Inter, sans-serif';c.fillText('Kalean',TX+40,TY+36);{const kw=c.measureText('Kalean').width;c.fillStyle='#5fe3ff';c.beginPath();c.arc(TX+40+kw+14,TY+82,7,0,7);c.fill()}
+      {const t='PASE DE NOCHE';c.font='800 26px Inter, sans-serif';const tw=c.measureText(t).width+44;c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3;rr(TX+TW-40-tw,TY+44,tw,52,26);c.stroke();c.fillStyle='#fff';c.fillText(t,TX+TW-40-tw+22,TY+56)}
+      // datos de la entrada
+      const zn=(($('zonaTxt')||{}).textContent||'Pamplona').trim();const place=(v?v.n:(zn==='Pamplona'?'Noche en Pamplona':zn)).toUpperCase();
+      const d=new Date(),fmt=o=>new Intl.DateTimeFormat('es-ES',{...o,timeZone:'Europe/Madrid'}).format(d);
+      const fecha=(fmt({weekday:'short'})+' '+fmt({day:'numeric'})+' '+fmt({month:'short'})).replace(/\./g,'').toUpperCase(),hora=fmt({hour:'2-digit',minute:'2-digit'});
+      const I=v?liveInfo(v):null;const amb=I?LVS[I.li].replace(/^Está /,'').toUpperCase():'GENERAL';
+      const LX=TX+48,LW=NX-LX-40;let y=PY+46;
+      c.fillStyle=CY;c.font='800 24px Inter, sans-serif';c.fillText('ENTRADA · KALEAN · PAMPLONA',LX,y);y+=48;
+      c.fillStyle=INK;let fs=84;c.font=`900 ${fs}px Inter, sans-serif`;while(c.measureText(place).width>LW&&fs>46){fs-=4;c.font=`900 ${fs}px Inter, sans-serif`}c.fillText(cvFit(c,place,LW),LX,y);y+=fs+14;
+      c.fillStyle='rgba(13,18,34,.6)';c.font='600 30px Inter, sans-serif';c.fillText(cvFit(c,v?((v.zone?v.zone+' · ':'')+typeName(v)):'Donde haya ambiente',LW),LX,y);y+=70;
+      const cols=[['FECHA',fecha,.4],['HORA',hora,.25],[I?'AMBIENTE':'ADMISIÓN',amb,.35]];let cx=LX;
+      cols.forEach(([k,val,fr])=>{const x=cx,cw=LW*fr;cx+=cw;c.fillStyle='rgba(13,18,34,.5)';c.font='800 20px Inter, sans-serif';c.fillText(k,x,y);c.fillStyle=INK;c.font='800 36px Inter, sans-serif';c.fillText(cvFit(c,val,cw-16),x,y+30)});y+=110;
+      c.strokeStyle='rgba(13,18,34,.18)';c.lineWidth=2;c.beginPath();c.moveTo(LX,y);c.lineTo(LX+LW,y);c.stroke();y+=26;
+      c.fillStyle=INK;c.font='800 34px Inter, sans-serif';c.fillText('kalean.es',LX,y);c.fillStyle='rgba(13,18,34,.55)';c.font='600 26px Inter, sans-serif';c.textAlign='right';c.fillText('Mira dónde hay ambiente',LX+LW,y+6);c.textAlign='left';
+      // talón con código de barras
+      const SX=NX+34,SW=TX+TW-SX-34;{let bx=SX;c.fillStyle=INK;while(bx<SX+SW){const bw=1+Math.floor(rnd()*4)*2;if(rnd()>.35)c.fillRect(bx,PY+56,bw,240);bx+=bw+2+Math.floor(rnd()*3)}}
+      const num='Nº '+String(Math.floor(rnd()*9000)+1000);c.fillStyle=INK;c.font='800 30px Inter, sans-serif';c.fillText(num,SX,PY+318);
+      c.fillStyle='rgba(13,18,34,.55)';c.font='700 17px Inter, sans-serif';c.fillText('VÁLIDA ESTA NOCHE',SX,PY+372);
+      c.fillStyle=CY;c.font='700 52px Rajdhani, Inter, sans-serif';c.fillText('KALEAN',SX,PY+SH-86);
+      c=main;c.save();c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=50;c.shadowOffsetY=18;c.drawImage(tk,0,0);c.restore();
+      // pie
+      c.fillStyle='rgba(255,255,255,.7)';c.font='600 30px Inter, sans-serif';c.textAlign='center';c.fillText('@kalean.pamplona',W/2,TY+TH+44);c.textAlign='left';
+      const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));if(!blob){toast('No se ha podido crear la imagen');return}
+      const file=new File([blob],'kalean-'+slug(place||'foto')+'.jpg',{type:'image/jpeg'});
+      try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Kalean'});return}}catch(e){if(e&&e.name==='AbortError')return}
+      const u=URL.createObjectURL(blob);dialog('Tu foto con el marco',`<img src="${u}" alt="Tu foto con el marco de Kalean" style="width:100%;border-radius:10px;display:block"><p class="note">Mantén pulsada la imagen para guardarla y súbela a tu story.</p><div class="btns"><a class="pri" href="${u}" download="${file.name}" style="display:grid;place-items:center;text-decoration:none;min-height:42px;border-radius:8px;background:var(--cyan);color:#04111d;font-weight:700">Descargar</a><button data-close>Cerrar</button></div>`)
+    }catch(e){toast('No se ha podido abrir la foto')}};
+  inp.click()}
+
 async function storyImage(v){if(!scene3d)return;const now=Date.now(),W=1080,H=1920;track('share',v||{n:'radar-story'});toast('Preparando la imagen…');
-  if(v){scene3d.focus(v);sheet('peek');await new Promise(r=>setTimeout(r,1800))}else{sheet('peek');await new Promise(r=>setTimeout(r,900))}
+  let RS=null;if(v){scene3d.focus(v);sheet('peek');await new Promise(r=>setTimeout(r,1800))}else{RS=radarCalc(nowInfo().h,false).filter(e=>!e.z.out&&e.score>=10).slice(0,5);sheet('peek');try{const l=[];RS.forEach(e=>(e.top||[]).forEach(o=>l.push(o)));if(l.length>1){scene3d.fit(l);await new Promise(r=>setTimeout(r,1900))}else await new Promise(r=>setTimeout(r,900))}catch(e){await new Promise(r=>setTimeout(r,900))}}
   const shot=scene3d.snapshot(),cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.textBaseline='top';
   c.fillStyle='#0a1226';c.fillRect(0,0,W,H);
   if(shot){const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=shot});if(im){const hh=1180,sc=Math.max(W/im.width,hh/im.height),w=im.width*sc,h=im.height*sc;c.save();c.beginPath();c.rect(0,0,W,hh);c.clip();c.drawImage(im,(W-w)/2,(hh-h)/2,w,h);c.restore()}}
   let g=c.createLinearGradient(0,0,0,300);g.addColorStop(0,'rgba(10,18,38,.9)');g.addColorStop(1,'rgba(10,18,38,0)');c.fillStyle=g;c.fillRect(0,0,W,300);
   g=c.createLinearGradient(0,780,0,1220);g.addColorStop(0,'rgba(10,18,38,0)');g.addColorStop(1,'rgba(10,18,38,1)');c.fillStyle=g;c.fillRect(0,780,W,440);
-  c.fillStyle='#fff';c.font='700 84px Rajdhani, Inter, sans-serif';c.fillText('Kalean',64,70);const kw=c.measureText('Kalean').width;c.font='500 40px Rajdhani, Inter, sans-serif';c.fillStyle='rgba(255,255,255,.78)';c.fillText('· Pamplona',64+kw+16,104);
+  c.fillStyle='#fff';c.font='700 84px Rajdhani, Inter, sans-serif';c.fillText('Kalean',64,70);const kw=c.measureText('Kalean').width;c.font='500 40px Rajdhani, Inter, sans-serif';c.fillStyle='rgba(255,255,255,.78)';c.fillText('· '+(($('zonaTxt')||{}).textContent||'Pamplona'),64+kw+16,104);
   const n=nowInfo(),wd=new Intl.DateTimeFormat('es-ES',{weekday:'long',timeZone:'Europe/Madrid'}).format(new Date());c.font='600 34px Inter, sans-serif';c.fillStyle='#5fe3ff';c.fillText(`${wd.charAt(0).toUpperCase()+wd.slice(1)} · ${fmtH(n.h)}`,64,176);
   let y=1060;const X=64,MW=W-128;
   if(v){const I=liveInfo(v),ops=opsN(v),[,otx]=openLine(v);
@@ -1935,10 +1999,16 @@ async function storyImage(v){if(!scene3d)return;const now=Date.now(),W=1080,H=19
   else{const LV=isNow()?V.map(o=>[o,liveInfo(o)]).filter(a=>a[1]).sort((a,b)=>b[1].last-a[1].last).slice(0,4):[];
     if(LV.length){c.fillStyle='#ff6b6b';c.font='800 38px Inter, sans-serif';c.fillText('🔴 EN VIVO · LO QUE CUENTA LA GENTE',X,y-110);c.fillStyle='#fff';c.font='800 70px Inter, sans-serif';c.fillText('Ahora en Pamplona',X,y-60);y+=40;
       LV.forEach(([o,I])=>{c.font='800 46px Inter, sans-serif';c.fillStyle='#fff';c.fillText(cvFit(c,`${LVE[I.li]} ${o.n}`,MW),X,y);c.font='500 32px Inter, sans-serif';c.fillStyle='rgba(255,255,255,.75)';const ops=opsN(o);c.fillText(cvFit(c,`${LVS[I.li]}${I.x?' · '+tagsTxt(I.x):''} · ${agoTxt(now-I.last)}${ops?' · 👥 '+ops:''}`,MW),X,y+60);y+=132})}
-    else{const R=radarCalc(n.h,false).filter(e=>!e.z.out&&e.score>=10).slice(0,4);c.fillStyle='#fff';c.font='800 66px Inter, sans-serif';c.fillText('¿Dónde hay ambiente?',X,y-60);y+=40;
-      c.font='600 30px Inter, sans-serif';c.fillStyle='rgba(255,255,255,.6)';c.fillText('Previsión con horarios y patrones habituales',X,y);y+=70;
-      (R.length?R:[]).forEach(e=>{c.font='800 46px Inter, sans-serif';c.fillStyle=zcol(e.score);c.fillText('●',X,y);c.fillStyle='#fff';c.fillText(cvFit(c,e.z.n,MW-330),X+56,y);c.font='700 36px Inter, sans-serif';c.textAlign='right';c.fillStyle=zcol(e.score);c.fillText(zlvE(e),W-X,y+6);c.textAlign='left';y+=92});
-      if(!R.length){c.font='600 44px Inter, sans-serif';c.fillStyle='#fff';c.fillText('Ahora está todo tranquilo',X,y)}}}
+    else{const R=(RS||radarCalc(n.h,false).filter(e=>!e.z.out&&e.score>=10).slice(0,5));const D=nocheData();y=R.length>4?700:790;{const g2=c.createLinearGradient(0,y-240,0,y+120);g2.addColorStop(0,'rgba(10,18,38,0)');g2.addColorStop(1,'rgba(10,18,38,1)');c.fillStyle=g2;c.fillRect(0,y-240,W,360);c.fillStyle='#0a1226';c.fillRect(0,y+120,W,H)}
+      c.fillStyle='#fff';c.font='800 72px Inter, sans-serif';c.fillText('¿Dónde hay ambiente?',X,y);y+=96;
+      if(D&&D.best!=null){c.font='700 36px Inter, sans-serif';c.fillStyle='#ffe08a';c.fillText(cvFit(c,`🌙 Esta noche, lo mejor hacia las ${fmtH(D.best)}${D.w?` · ${D.w.e} ${D.w.t}°`:''}`,MW),X,y);y+=70}else y+=10;
+      R.forEach(e=>{const col=zcol(e.score);c.fillStyle='rgba(255,255,255,.06)';c.beginPath();c.roundRect?c.roundRect(X,y,MW,124,24):c.rect(X,y,MW,124);c.fill();
+        c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(X,y,10,124,[24,0,0,24]):c.rect(X,y,10,124);c.fill();
+        c.font='800 46px Inter, sans-serif';c.fillStyle='#fff';c.fillText(cvFit(c,e.z.n,MW-360),X+36,y+20);
+        c.font='800 36px Inter, sans-serif';c.textAlign='right';c.fillStyle=col;c.fillText(zlvE(e),W-X-30,y+26);c.textAlign='left';
+        c.font='500 30px Inter, sans-serif';c.fillStyle='rgba(255,255,255,.7)';c.fillText(cvFit(c,(e.top||[]).slice(0,3).map(o=>o.n).join(' · ')||(e.open+' sitios abiertos'),MW-72),X+36,y+78);y+=140});
+      if(!R.length){c.font='600 44px Inter, sans-serif';c.fillStyle='#fff';c.fillText('Ahora está todo tranquilo',X,y);y+=70}
+      c.font='500 26px Inter, sans-serif';c.fillStyle='rgba(255,255,255,.5)';c.fillText('Estimación con horarios · los avisos de la gente la corrigen en directo',X,y+8)}}
   c.fillStyle='rgba(95,227,255,.14)';c.fillRect(0,H-210,W,210);c.textAlign='right';c.fillStyle='rgba(255,255,255,.75)';c.font='600 30px Inter, sans-serif';c.fillText('♪ @kalean.pamplona',W-X,H-262);c.textAlign='left';c.fillStyle='#fff';c.font='700 42px Inter, sans-serif';c.fillText('¿Cómo está ahora? Míralo y avisa en',X,H-170);
   c.fillStyle='#5fe3ff';c.font='800 54px Inter, sans-serif';c.fillText('kalean.es',X,H-110);
   const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));if(!blob){toast('No se ha podido crear la imagen');return}

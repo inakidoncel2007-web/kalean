@@ -28,3 +28,10 @@ Edificios (forma y número de plantas)
   y los nombres; el Catastro da la planta de cada edificio y su altura real según el número de plantas).
 
 - tex/orto_norte, orto_este, orto_sur, orto_oeste (.jpg y _s.jpg): PNOA máxima actualidad © Instituto Geográfico Nacional (scne.es), CC BY 4.0, descargadas del servicio WMS del IGN el 13/12/2026.
+
+Calles Estafeta y San Nicolás
+- Modeladas a mano para Kalean. Como referencia visual (colores, balcones, bajos) se consultaron fotos de robertogeb en Mapillary (CC BY-SA 4.0)
+  y de JLVwiki, Joanbanjo (CC BY-SA) y Tim Adams (CC BY 3.0) en Wikimedia Commons. No se incluye ninguna de esas fotos.
+- Color de los tejados del centro: calculado a partir de la ortofoto PNOA (© IGN, CC BY 4.0).
+- Plaza del Castillo (casas): referencia visual de Zarateman (CC0), Krzysztof Golik (CC BY-SA 4.0), Jean-Christophe Benoist (CC BY 3.0),
+  Raphaël Thiémard (CC BY 2.0) y Eaeaea (CC BY-SA 3.0) en Wikimedia Commons. No se incluye ninguna de esas fotos.

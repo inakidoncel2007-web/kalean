@@ -87,4 +87,5 @@ jobs:
           echo "kalean.es → $(curl -s -o /dev/null -w '%{http_code}' https://kalean.es/ || echo sin-respuesta)" || true
           echo "www.kalean.es → $(curl -s -o /dev/null -w '%{http_code}' https://www.kalean.es/ || echo sin-respuesta)" || true
           echo "app.kalean.es → $(curl -s -o /dev/null -w '%{http_code}' https://app.kalean.es/ || echo sin-respuesta)" || true
+          echo "panel → $(curl -s -o /dev/null -w '%{http_code}' https://kalean.es/stats.html || echo sin-respuesta)" || true
           echo "kalean.es servido por: $(curl -sI https://kalean.es/ | grep -i '^server:' || true)"

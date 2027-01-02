@@ -85,3 +85,6 @@ jobs:
           [ "$code" = "200" ]
           # kalean.es se sirve desde GitHub Pages desde el 2 ene 2027 (los bloqueos del fútbol no afectan a GitHub)
           echo "kalean.es → $(curl -s -o /dev/null -w '%{http_code}' https://kalean.es/ || echo sin-respuesta)" || true
+          echo "www.kalean.es → $(curl -s -o /dev/null -w '%{http_code}' https://www.kalean.es/ || echo sin-respuesta)" || true
+          echo "app.kalean.es → $(curl -s -o /dev/null -w '%{http_code}' https://app.kalean.es/ || echo sin-respuesta)" || true
+          echo "kalean.es servido por: $(curl -sI https://kalean.es/ | grep -i '^server:' || true)"

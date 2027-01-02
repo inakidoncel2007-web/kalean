@@ -428,6 +428,7 @@ body.wpick .catBtn,body.wpick #helpBtn,body.wpick #setBtn,body.wpick #tutAsk,bod
 .ahcr{position:absolute;right:6px;bottom:4px;font-size:9.5px;line-height:1.2;color:rgba(255,255,255,.85);background:rgba(0,0,0,.45);padding:1px 5px;border-radius:5px;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ahdph{min-height:190px}
 .cgo{display:grid;gap:3px;margin:8px 0 2px}.gob{all:unset;box-sizing:border-box;text-align:center;padding:9px 12px;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;color:#fff;background:rgba(95,227,255,.14);border:1px solid rgba(95,227,255,.45)}.gob.on{background:rgba(95,227,255,.9);color:#04111d}.cgo small{text-align:center;font-size:12px;opacity:.7}
 .gol{display:block;margin-top:4px;font-size:13px}.gol button{all:unset;cursor:pointer;color:#5fe3ff;font-weight:700}
+.qtal{position:fixed;z-index:60;left:12px;right:12px;max-width:460px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:11px 12px;border-radius:14px;background:rgba(14,20,36,.96);border:1px solid rgba(255,184,107,.45);box-shadow:0 10px 30px rgba(0,0,0,.45);color:#fff;font-size:13px;line-height:1.35}.qtal b{font-size:14px}.qtal>span{grid-column:1/3;opacity:.8}.qtal .qx{all:unset;cursor:pointer;opacity:.7;font-size:16px;padding:0 2px;align-self:start}.qtal div{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.qtal div button{all:unset;cursor:pointer;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:13px}.qtal div button:active{background:rgba(255,184,107,.25)}
 .futb{position:fixed;z-index:60;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 12px);display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 14px;border-radius:14px;background:rgba(14,20,36,.95);border:1px solid rgba(95,227,255,.4);box-shadow:0 10px 30px rgba(0,0,0,.45);color:#fff;font-size:13px;line-height:1.35;transition:opacity .35s}.futb b{font-size:14px}.futb span{grid-column:1;opacity:.85}.futb button{all:unset;grid-column:2;grid-row:1/3;align-self:start;cursor:pointer;opacity:.7;font-size:16px;padding:0 2px}.futb.off{opacity:0}
 .ncast{display:grid;gap:1px;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(95,227,255,.10),rgba(180,92,255,.14));border:1px solid rgba(95,227,255,.25)}.ncast b{font-size:14px}.ncast span{font-size:13px;opacity:.9}.ncast small{font-size:11px;opacity:.6}
 .plan{margin-top:12px;border:1px solid rgba(var(--acc),.35);border-radius:10px;overflow:hidden}
@@ -1582,7 +1583,7 @@ function festNote(){const f=festivo();return f?`<div class="fnote">🎉 Hoy es $
 
 // ===== Avisos en vivo: pastilla sobre el mapa (solo si hay avisos) y lista con todos =====
 function lvAll(){return isNow()?V.map(v=>[v,liveInfo(v)]).filter(a=>a[1]).sort((a,b)=>b[1].last-a[1].last):[]}
-function lvPillUpd(){const P=$('lvPill');if(!P)return;const n=lvAll().length,g=goTop().reduce((a,x)=>a+x[1],0);if(!n&&!g){P.hidden=true;return}P.innerHTML=`${n?`<i></i>${n} ${n===1?'aviso':'avisos'} ahora`:''}${n&&g?' · ':''}${g?`🙋 ${g} van`:''} <span>›</span>`;P.hidden=false;try{const r=$('top').getBoundingClientRect();P.style.top=Math.round(r.bottom+8)+'px';P.style.left=Math.round(r.left)+'px'}catch(e){}}
+function lvPillUpd(){const P=$('lvPill');if(!P)return;if($('qtal')){P.hidden=true;return}const n=lvAll().length,g=goTop().reduce((a,x)=>a+x[1],0);if(!n&&!g){P.hidden=true;return}P.innerHTML=`${n?`<i></i>${n} ${n===1?'aviso':'avisos'} ahora`:''}${n&&g?' · ':''}${g?`🙋 ${g} van`:''} <span>›</span>`;P.hidden=false;try{const r=$('top').getBoundingClientRect();P.style.top=Math.round(r.bottom+8)+'px';P.style.left=Math.round(r.left)+'px'}catch(e){}}
 {const lvPos=()=>{try{const P=$('lvPill');if(P&&!P.hidden){const r=$('top').getBoundingClientRect();P.style.top=Math.round(r.bottom+8)+'px';P.style.left=Math.round(r.left)+'px'}}catch(e){}};addEventListener('resize',lvPos);try{new ResizeObserver(lvPos).observe($('top'))}catch(e){}}
 function lvList(){const L=lvAll(),G=goTop();track('ui',{n:'avisos_lista',c:L.length});
   dialog(L.length?'🔴 Avisos en vivo':'🙋 Esta noche',(G.length?`<p class="note"><b>🙋 A dónde dice la gente que va esta noche</b></p><div class="lvlist">${G.slice(0,10).map(([v,n])=>`<button data-lvd="${V.indexOf(v)}"><span class="e">🙋</span><span><b>${esc(v.n)}</b><small>${n} personas van esta noche</small></span><span class="t"></span></button>`).join('')}</div>`:'')+(L.length||!G.length?(L.length?`<p class="note">Lo que ha contado la gente en la última hora y media. Toca uno para ir al sitio.</p><div class="lvlist">${L.map(([v,I])=>`<button data-lvd="${V.indexOf(v)}"><span class="e">${LVE[I.li]}</span><span><b>${esc(v.n)}</b><small>${LVS[I.li]}${I.x?' · '+tagsTxt(I.x):''}</small></span><span class="t">${agoTxt(Date.now()-I.last)}</span></button>`).join('')}</div>`:'<p class="note">Ahora mismo no hay avisos. Si estás en algún sitio, cuenta cómo está.</p>'):''),close=>{$('dlgB').querySelectorAll('[data-lvd]').forEach(b=>b.onclick=()=>{close();const v=V[+b.dataset.lvd];if(v)showCard(v,true)})})}
@@ -1595,6 +1596,19 @@ async function goLoad(force){if(!SB||!GO.ok)return;if(!force&&Date.now()-GO.t<90
   try{const r=await sbFetch('/rest/v1/rpc/kalean_going',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev_id:DEV})});
     if(r&&Array.isArray(r.top)){GO.top=new Map(r.top.map(o=>[o.v,+o.n]));GO.mine=new Set(r.mine||[]);try{renderRadar()}catch(e){}try{const v=selected;if(v&&$('cgo')){$('cgo').outerHTML=goBtn(v);goBind(v)}}catch(e){}}}
   catch(e){if(/^404/.test(e.message))GO.ok=false}}
+// «¿Qué tal en…?»: solo a quien marcó «Voy esta noche» aquí, al volver a abrir Kalean al menos 45 min después, de 21:00 a 6:00. Una vez por noche y sitio; se cierra con ✕.
+function qtCheck(){try{if($('qtal'))return;const h=new Date().getHours();if(h>=6&&h<21)return;
+  const o=JSON.parse(localStorage.getItem('k-voy')||'null');if(!o||!o.k)return;const t=Date.now();if(t-o.at<45*60000||t-o.at>10*3600e3)return;
+  if(GO.t&&!GO.mine.has(o.k))return;const v=V.find(x=>vid(x)===o.k);if(!v)return;
+  const mk=myRep[o.k];if(mk&&t-mk.at<REP_WIN)return;const key='k-qt-'+o.k+'-'+o.at;if(localStorage.getItem(key))return;
+  const d=document.createElement('div');d.className='qtal';d.id='qtal';d.setAttribute('role','status');
+  d.innerHTML=`<b>¿Qué tal en ${esc(v.n)}?</b><button type="button" class="qx" aria-label="Cerrar">✕</button><span>Si estás allí, avisa con un toque:</span><div>${LVQ.map(l=>`<button type="button" data-ql="${l}">${LVE[l]} ${esc(LVS[l])}</button>`).join('')}</div>`;
+  const off=()=>{try{localStorage.setItem(key,'1')}catch(e){}d.remove();try{lvPillUpd()}catch(e){}};
+  d.querySelector('.qx').onclick=()=>{track('ui',{n:'qtal_no',v:v.n});off()};
+  d.querySelectorAll('[data-ql]').forEach(b=>b.onclick=()=>{track('ui',{n:'qtal_ok',v:v.n});off();report(v,+b.dataset.ql)});
+  document.body.appendChild(d);const P=$('lvPill');if(P)P.hidden=true;try{const r=$('top').getBoundingClientRect();d.style.top=Math.round(r.bottom+8)+'px'}catch(e){}
+  track('ui',{n:'qtal',v:v.n})}catch(e){}}
+setTimeout(qtCheck,4000);setInterval(qtCheck,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(qtCheck,1500)});
 function goN(v){return GO.top.get(vid(v))||0}
 function goTop(){const L=[];GO.top.forEach((n,k)=>{if(n>=GO_MIN){const v=V.find(x=>vid(x)===k);if(v)L.push([v,n])}});return L.sort((a,b)=>b[1]-a[1])}
 function goTotal(){let t=0;GO.top.forEach(n=>t+=n);return t}
@@ -1604,7 +1618,7 @@ function goBind(v){const b=$('gob');if(!b)return;b.onclick=async()=>{const k=vid
   try{const r=await sbFetch('/rest/v1/rpc/kalean_going_set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev_id:DEV,v:k,voy:on})});
     if(r&&r.ok===false){toast(r.err==='espera'?'Demasiados cambios esta noche':'No se ha podido guardar');b.disabled=false;return}
     if(r&&Array.isArray(r.top)){GO.top=new Map(r.top.map(o=>[o.v,+o.n]));GO.mine=new Set(r.mine||[])}
-    track('ui',{n:on?'voy':'no_voy',v:v.n});toast(on?'¡Apuntado! Esta noche vas a '+v.n:'Quitado');
+    track('ui',{n:on?'voy':'no_voy',v:v.n});try{if(on)localStorage.setItem('k-voy',JSON.stringify({k,at:Date.now()}));else localStorage.removeItem('k-voy')}catch(e){}toast(on?'¡Apuntado! Esta noche vas a '+v.n:'Quitado');
   }catch(e){toast('Sin conexión. Prueba otra vez')}
   const c=$('cgo');if(c){c.outerHTML=goBtn(v);goBind(v)}try{renderRadar()}catch(e){}}}
 function goLine(){if(!SB||!GO.ok||!isNow())return '';const T=goTop().slice(0,3);

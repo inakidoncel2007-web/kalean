@@ -13,7 +13,7 @@ self.addEventListener('fetch',e=>{
   const r=e.request;if(r.mode!=='navigate')return;
   e.respondWith((async()=>{
     try{
-      const t=new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),9000));
+      const t=new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),4000));
       return await Promise.race([fetch(r),t]);
     }catch(err){
       return new Response(pagina(self.navigator&&self.navigator.onLine===false),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});

@@ -391,7 +391,7 @@ h1{font-size:28px;line-height:1;margin:0;font-weight:700}
 .item i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
 .item small{display:block;color:var(--mute);font-size:12px}
 .item .st{font-size:12px;white-space:nowrap;text-align:right}
-.st.Lleno{color:#ff7a7a}.st.Animado{color:#ffd98a}.st.Tranquilo{color:#9fe0b0}.st.Cerrado,.st.Casi{color:var(--mute)}.st.Sin{color:var(--mute);font-style:italic}
+.st.Lleno{color:#ff7a7a}.st.Hora{color:#ffb86b}.st.Animado{color:#ffd98a}.st.Tranquilo{color:#9fe0b0}.st.Cerrado,.st.Casi{color:var(--mute)}.st.Sin{color:var(--mute);font-style:italic}
 .count{font-size:12px;color:var(--mute);margin:4px 0}
 .card h3{margin:0;font:700 24px/1.1 Rajdhani,sans-serif}
 .tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;margin:4px 0;background:color-mix(in srgb,var(--c) 25%,transparent);border:1px solid var(--c)}
@@ -424,6 +424,8 @@ details#tune summary small{color:var(--mute);font-weight:400;font-size:12px;over
 .lvlist .e{font-size:20px}.lvlist small{display:block;opacity:.7;font-size:12px}.lvlist .t{font-size:12px;opacity:.6;white-space:nowrap}
 .fmbtn{all:unset;box-sizing:border-box;display:block;width:100%;margin-top:8px;padding:9px 12px;border-radius:12px;text-align:center;font-weight:700;font-size:14px;cursor:pointer;color:#fff;background:linear-gradient(90deg,rgba(95,227,255,.18),rgba(180,92,255,.22));border:1px solid rgba(180,92,255,.45)}
 .ahcr{position:absolute;right:6px;bottom:4px;font-size:9.5px;line-height:1.2;color:rgba(255,255,255,.85);background:rgba(0,0,0,.45);padding:1px 5px;border-radius:5px;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ahdph{min-height:190px}
+.cgo{display:grid;gap:3px;margin:8px 0 2px}.gob{all:unset;box-sizing:border-box;text-align:center;padding:9px 12px;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;color:#fff;background:rgba(95,227,255,.14);border:1px solid rgba(95,227,255,.45)}.gob.on{background:rgba(95,227,255,.9);color:#04111d}.cgo small{text-align:center;font-size:12px;opacity:.7}
+.gol{display:block;margin-top:4px;font-size:13px}.gol button{all:unset;cursor:pointer;color:#5fe3ff;font-weight:700}
 .ncast{display:grid;gap:1px;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(95,227,255,.10),rgba(180,92,255,.14));border:1px solid rgba(95,227,255,.25)}.ncast b{font-size:14px}.ncast span{font-size:13px;opacity:.9}.ncast small{font-size:11px;opacity:.6}
 .plan{margin-top:12px;border:1px solid rgba(var(--acc),.35);border-radius:10px;overflow:hidden}
 .plan header{padding:10px 12px;background:rgba(var(--acc),.08)}.plan header b{font:700 18px Rajdhani,sans-serif;display:block}.plan header small{color:var(--mute)}
@@ -678,6 +680,12 @@ const imp=async s=>{if(NATIVE_IMAPS)return import(s);for(let i=0;i<80&&!window.i
 const $=id=>document.getElementById(id);
 // Modo básico: para móviles con poca memoria. Se activa solo si el móvil tiene ≤2 GB, si el mapa se cerró por falta de memoria
 // o si la última carga no llegó a terminar. Dura 3 días y luego se vuelve a probar el modo ligero normal. Se puede forzar con #basico.
+// Si el móvil cierra Kalean a la fuerza mientras se está usando (iOS lo hace cuando se queda sin memoria, por ejemplo con poca batería),
+// la próxima vez arranca en un modo más ligero para que no vuelva a pasar. Un «latido» cada 10 s; al salir o cambiar de app se marca como salida normal.
+(()=>{try{const a=+localStorage.getItem('k-alive')||0,c=localStorage.getItem('k-clean'),now=Date.now();
+  if(a&&now-a<60000&&c==='0'){localStorage.setItem('k-auto-q',JSON.stringify({q:'ligero',t:now}));localStorage.setItem('k-boot',a);}
+  const beat=()=>{try{localStorage.setItem('k-alive',Date.now());localStorage.setItem('k-clean',document.hidden?'1':'0')}catch(e){}};beat();setInterval(()=>{if(!document.hidden)beat()},10000);
+  document.addEventListener('visibilitychange',beat);addEventListener('pagehide',()=>{try{localStorage.setItem('k-clean','1')}catch(e){}});}catch(e){}})();
 const ULTRA=(()=>{try{if(location.hash==='#completo'||location.hash==='#ligero'){localStorage.removeItem('k-low');return false}if(location.hash==='#basico')return true;const now=Date.now(),b=+localStorage.getItem('k-boot')||0;if(b&&now-b<180000){const f=(+localStorage.getItem('k-bootf')||0)+1;localStorage.setItem('k-bootf',f);if(f>=2){localStorage.setItem('k-low',now);localStorage.removeItem('k-bootf')}}const l=+localStorage.getItem('k-low')||0;if(l&&now-l<259200000)return true;return !!(navigator.deviceMemory&&navigator.deviceMemory<=2)}catch(e){return false}})();
 // Calidad automática: los móviles potentes prueban el modo completo; si va lento o se cuelga, este móvil pasa a ligero (se recuerda 30 días)
 let KAUTO=false;function autoLite(){try{const mob=matchMedia('(pointer:coarse)').matches||innerWidth<900,dm=navigator.deviceMemory,hc=navigator.hardwareConcurrency,cn=navigator.connection||{},now=Date.now(),ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
@@ -887,7 +895,9 @@ function raw(v,H){if(!openAt(v,H))return 0;const hx=norm(H);let b;
    case'compras':b=.25+.35*g(hx,12.5,1.2)+.6*g(hx,19,1.2);break;
    case'cafe':b=.2+.6*g(hx,10.5,1.2)+.55*g(hx,17.5,1.4);break}
   return Math.max(.12,Math.min(1,b))}
-function busySim(v,h){const dayF=DAY==='sab'?1:(v.k==='fiesta'?.35:v.k==='compras'?.85:.6);const r=raw(v,h);if(!r)return 0;const hx=norm(h);let ramp=1;for(const [a,b] of HR(v))if(hx>=a&&hx<b){ramp=Math.min(1,.45+(hx-a)/.75*.55)*Math.min(1,.5+(b-hx)/.75*.5);break}return Math.max(1,Math.min(100,Math.round(r*ramp*v.pop*dayF*100)))}
+// Cada local tiene su propio ritmo: la hora punta se desplaza un poco (±35 min, fijo por local) y la escala se estira para que no lleguen todos al máximo a la vez.
+function vOff(v){if(v._off!==undefined)return v._off;let h=0;const k=v.n+'|'+Math.round(v.x||0);for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;return v._off=((h%1000)/1000-.5)*1.2}
+function busySim(v,h){const dayF=DAY==='sab'?1:(v.k==='fiesta'?.35:v.k==='compras'?.85:.6);if(!raw(v,h))return 0;const r=raw(v,h-vOff(v))||raw(v,h);const hx=norm(h);let ramp=1;for(const [a,b] of HR(v))if(hx>=a&&hx<b){ramp=Math.min(1,.45+(hx-a)/.75*.55)*Math.min(1,.5+(b-hx)/.75*.5);break}return Math.max(1,Math.min(100,Math.round(Math.pow(Math.min(1.2,r*ramp*v.pop*dayF),1.6)*100)))}
 // ===== Ambiente en vivo: avisos de la gente =====
 // ===== Servidor (opcional): Supabase. Se configura en config.js =====
 const CONFIG=Object.assign({contactEmail:'',supabaseUrl:'',supabaseKey:''},(typeof window!=='undefined'&&window.P3D_CONFIG)||{});
@@ -1092,7 +1102,7 @@ async function zoneReport(n){const k='zona:'+n,now=Date.now();if(myRep[k]&&now-m
       myRep[k]={l,at:Date.now()};try{localStorage.setItem('pamplona-avisos',JSON.stringify(myRep))}catch(_){}KLOG.rep.push({v:k,at:Date.now()});klogSave();mergeLive();renderRadar();kAward(kb,2,'Aviso de zona enviado')}})}
 const status=b=>b===0?'Cerrado':b<15?'Casi vacío':b<40?'Tranquilo':b<70?'Animado':'Lleno';
 // Horario estimado (sin horario publicado ni revisado): nunca decimos «Cerrado» como si fuera seguro
-const estH=v=>!!v&&!v.H&&!v.real&&!(isNow()&&liveOf(v));const stV=(v,b=busy(v,HOUR))=>b===0&&estH(v)?'Sin confirmar':status(b);
+const estH=v=>!!v&&!v.H&&!v.real&&!(isNow()&&liveOf(v));const stV=(v,b=busy(v,HOUR))=>b===0&&estH(v)?'Sin confirmar':(b>=70&&!(isNow()&&liveOf(v)))?(b>=80?'Hora fuerte':'Animado'):status(b);
 const fmtH=h=>{let m=Math.round(h*60);const hh=Math.floor(m/60)%24,mm=m%60;return `${hh}:${String(mm).padStart(2,'0')}`};
 const hrsTxt=v=>{const h=HR(v);return h.length?h.map(([a,b])=>`${fmtH(a)}–${fmtH(b)}`).join(' y '):'Cerrado este día'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1342,7 +1352,7 @@ function nearOf(v,n=3){const L=V.filter(o=>o!==v&&!o.out).map(o=>[o,Math.hypot(o
 const CATTITLE={pinchos:'Todos los bares de pinchos',cena:'Todos los restaurantes',fiesta:'Para salir: bares de copas y discotecas',compras:'Todas las tiendas y mercados',cafe:'Todos los cafés'};
 const TAGN={barato:'Barato',vistas:'Vistas',premiado:'Premiado',historia:'Con historia',directo:'Directo'};
 function fitNear(k){if(!scene3d)return;let l=V.filter(x=>x.k===k&&busy(x,HOUR)>0);if(!l.length)l=V.filter(x=>x.k===k);l.sort((a,b)=>scene3d.distTo(a)-scene3d.distTo(b));scene3d.fit(l.slice(0,10))}
-const stTxt=(v,b)=>b===0?(estH(v)?'Horario sin confirmar':'Cerrado'):(isNow()&&liveOf(v))?status(b):b>=70?'<span class="hf">≈ Hora fuerte</span>':'≈ '+status(b);
+const stTxt=(v,b)=>b===0?(estH(v)?'Horario sin confirmar':'Cerrado'):(isNow()&&liveOf(v))?status(b):b>=80?'<span class="hf">≈ Hora fuerte</span>':'≈ '+(b>=70?'Animado':status(b));
 const hrsSrc=v=>v.H?'':v.real?'':' (aprox.)';
 let catN=30;function renderCat(more){if(!more)catN=30;const k=st.ptype;const mt=v=>{let n=0;wants.forEach(w=>{if(v.t.has(w))n++});return n};const now=isNow();
   const list=V.filter(v=>v.k===k).map(v=>{const b=busy(v,HOUR);return{v,b,m:mt(v),L:now&&liveOf(v)?1:0,q:v.gen?0:1}});
@@ -1521,8 +1531,8 @@ function cnowHTML(v){if(v.k==='sight')return '';const now=Date.now(),k=vid(v),R=
     if(!mine.x&&now-mine.at<REP_TAGW&&mine.l>0)h+=`<div class="cnx"><small>¿Añades algo más? <i>(opcional)</i></small><div class="cnxb" id="cnx">${XT.map(t=>`<button data-x="${t[0]}" aria-pressed="${!!(TAGSEL&t[0])}">${t[1]} ${t[2]}</button>`).join('')}</div><button class="cnok" id="cnxOk" ${TAGSEL?'':'disabled'}>Añadir al aviso</button></div>`}
   else{h+=`<p class="cnask">${R.length?'¿Estás aquí? Actualízalo con un toque':'¿Estás aquí? Sé el primero en avisar'} <span>+2 puntos</span></p><div class="qrep" id="rep">${LVQ.map(l=>`<button data-l="${l}"><span>${LVE[l]}</span>${LVS[l]}</button>`).join('')}</div><button class="lnk cncl" data-l="0">¿Está cerrado ahora mismo?</button>`}
   if(R.length)h+=`<details class="cnl"${R.length<=3?' open':''}><summary>Avisos recientes (${R.length})</summary>${R.slice(0,6).map(r=>`<div><span><i class="who">${r.me?'Tú':'Un usuario'}:</i> ${LVE[r.l]} ${LVS[r.l]}${r.x?' · '+tagsTxt(r.x):''}</span><small>${agoTxt(now-r.at)}</small></div>`).join('')}</details>`;
-  h+=`${(mk=>mk&&Date.now()-mk.at<5400000?'<button class="fmbtn" id="cfoto" type="button">📷 Foto con el marco de Kalean para tu story</button>':'')(myRep[vid(v)])}<small id="repmsg"></small><button class="kme" id="kme">${kLine()}</button></section>`;return h}
-function cnowBind(v){{const fb=$('cfoto');if(fb)fb.onclick=()=>fotoMarco(v)}const c=$('cnow');if(!c)return;
+  h+=goBtn(v);h+=`${(mk=>mk&&Date.now()-mk.at<5400000?'<button class="fmbtn" id="cfoto" type="button">📷 Foto con el marco de Kalean para tu story</button>':'')(myRep[vid(v)])}<small id="repmsg"></small><button class="kme" id="kme">${kLine()}</button></section>`;return h}
+function cnowBind(v){{const fb=$('cfoto');if(fb)fb.onclick=()=>fotoMarco(v)}goBind(v);goLoad();const c=$('cnow');if(!c)return;
   c.querySelectorAll('#rep button,.cncl').forEach(bt=>bt.onclick=()=>{c.querySelectorAll('#rep button').forEach(b=>b.disabled=true);TAGSEL=0;report(v,+bt.dataset.l)});
   if($('cnNow'))$('cnNow').onclick=()=>{$('nowBtn').click();setTimeout(()=>showCard(v),300)};
   if($('cnx'))$('cnx').onclick=e=>{const b=e.target.closest('button');if(!b)return;TAGSEL^=+b.dataset.x;b.setAttribute('aria-pressed',!!(TAGSEL&+b.dataset.x));$('cnxOk').disabled=!TAGSEL};
@@ -1561,20 +1571,44 @@ function nocheData(){if(!isNow())return null;wxLoad();const sc=h=>{let m=0;try{f
   const F=V.filter(v=>!v.out&&v.k==='fiesta');const fs=h=>{const a=F.map(v=>busySim(v,h)).sort((p,q)=>q-p).slice(0,25);return a.length?a.reduce((x,y)=>x+y,0)/a.length:0};
   const nh=norm(nowInfo().h);let best=null,fv=-1;for(let h=Math.max(21,Math.ceil(nh*2)/2);h<=30;h+=.5){const v=fs(h);if(v>fv){fv=v;best=h}}const bv=best==null?0:sc(best);
   if(best==null||fv<3)return {best:null};return {best,w:wxAt(best),live:V.filter(v=>liveInfo(v)).length}}
-function nocheCast(){const D=nocheData();if(!D)return '';if(D.best==null)return `<div class="ncast"><b>🌙 Esta noche</b><span>Poco movimiento previsto</span></div>`;const best=D.best,w=D.w,live=D.live;
-  return `<div class="ncast"><b>🌙 Esta noche</b><span>Lo mejor hacia las <b>${fmtH(best)}</b>${w?` · ${w.e} ${w.t}°${w.p!=null?` · lluvia ${w.p} %`:''}`:''}${live?` · 🔴 ${live} ${live===1?'aviso':'avisos'} en vivo`:''}</span><small>Estimación con horarios${live?' y avisos':''}${w?' · Tiempo: Open-Meteo':''}</small></div>`}
+function nocheCast(){const D=nocheData();if(!D)return '';if(D.best==null)return `<div class="ncast"><b>🌙 Esta noche</b><span>Poco movimiento previsto</span>${goLine()}</div>`;const best=D.best,w=D.w,live=D.live;
+  return `<div class="ncast"><b>🌙 Esta noche</b><span>Lo mejor hacia las <b>${fmtH(best)}</b>${w?` · ${w.e} ${w.t}°${w.p!=null?` · lluvia ${w.p} %`:''}`:''}${live?` · 🔴 ${live} ${live===1?'aviso':'avisos'} en vivo`:''}</span>${goLine()}<small>Estimación con horarios${live?' y avisos':''}${w?' · Tiempo: Open-Meteo':''}</small></div>`}
 
 function festivo(){if(!isNow())return '';const d=new Date(Date.now()-6*3600e3),m=d.getMonth()+1,dd=d.getDate();return m===1&&dd===1?'Año Nuevo':m===1&&dd===6?'Reyes':m===12&&dd===25?'Navidad':''}
 function festNote(){const f=festivo();return f?`<div class="fnote">🎉 Hoy es ${f}: la estimación es la de un día normal y puede no acertar. Fíate más de los avisos en vivo.</div>`:''}
 
 // ===== Avisos en vivo: pastilla sobre el mapa (solo si hay avisos) y lista con todos =====
 function lvAll(){return isNow()?V.map(v=>[v,liveInfo(v)]).filter(a=>a[1]).sort((a,b)=>b[1].last-a[1].last):[]}
-function lvPillUpd(){const P=$('lvPill');if(!P)return;const n=lvAll().length;if(!n){P.hidden=true;return}P.innerHTML=`<i></i>${n} ${n===1?'aviso':'avisos'} ahora <span>›</span>`;P.hidden=false;try{const r=$('top').getBoundingClientRect();P.style.top=Math.round(r.bottom+8)+'px';P.style.left=Math.round(r.left)+'px'}catch(e){}}
+function lvPillUpd(){const P=$('lvPill');if(!P)return;const n=lvAll().length,g=goTop().reduce((a,x)=>a+x[1],0);if(!n&&!g){P.hidden=true;return}P.innerHTML=`${n?`<i></i>${n} ${n===1?'aviso':'avisos'} ahora`:''}${n&&g?' · ':''}${g?`🙋 ${g} van`:''} <span>›</span>`;P.hidden=false;try{const r=$('top').getBoundingClientRect();P.style.top=Math.round(r.bottom+8)+'px';P.style.left=Math.round(r.left)+'px'}catch(e){}}
 {const lvPos=()=>{try{const P=$('lvPill');if(P&&!P.hidden){const r=$('top').getBoundingClientRect();P.style.top=Math.round(r.bottom+8)+'px';P.style.left=Math.round(r.left)+'px'}}catch(e){}};addEventListener('resize',lvPos);try{new ResizeObserver(lvPos).observe($('top'))}catch(e){}}
-function lvList(){const L=lvAll();track('ui',{n:'avisos_lista',c:L.length});
-  dialog('🔴 Avisos en vivo',L.length?`<p class="note">Lo que ha contado la gente en la última hora y media. Toca uno para ir al sitio.</p><div class="lvlist">${L.map(([v,I])=>`<button data-lvd="${V.indexOf(v)}"><span class="e">${LVE[I.li]}</span><span><b>${esc(v.n)}</b><small>${LVS[I.li]}${I.x?' · '+tagsTxt(I.x):''}</small></span><span class="t">${agoTxt(Date.now()-I.last)}</span></button>`).join('')}</div>`:'<p class="note">Ahora mismo no hay avisos. Si estás en algún sitio, cuenta cómo está.</p>',close=>{$('dlgB').querySelectorAll('[data-lvd]').forEach(b=>b.onclick=()=>{close();const v=V[+b.dataset.lvd];if(v)showCard(v,true)})})}
+function lvList(){const L=lvAll(),G=goTop();track('ui',{n:'avisos_lista',c:L.length});
+  dialog(L.length?'🔴 Avisos en vivo':'🙋 Esta noche',(G.length?`<p class="note"><b>🙋 A dónde dice la gente que va esta noche</b></p><div class="lvlist">${G.slice(0,10).map(([v,n])=>`<button data-lvd="${V.indexOf(v)}"><span class="e">🙋</span><span><b>${esc(v.n)}</b><small>${n} personas van esta noche</small></span><span class="t"></span></button>`).join('')}</div>`:'')+(L.length||!G.length?(L.length?`<p class="note">Lo que ha contado la gente en la última hora y media. Toca uno para ir al sitio.</p><div class="lvlist">${L.map(([v,I])=>`<button data-lvd="${V.indexOf(v)}"><span class="e">${LVE[I.li]}</span><span><b>${esc(v.n)}</b><small>${LVS[I.li]}${I.x?' · '+tagsTxt(I.x):''}</small></span><span class="t">${agoTxt(Date.now()-I.last)}</span></button>`).join('')}</div>`:'<p class="note">Ahora mismo no hay avisos. Si estás en algún sitio, cuenta cómo está.</p>'):''),close=>{$('dlgB').querySelectorAll('[data-lvd]').forEach(b=>b.onclick=()=>{close();const v=V[+b.dataset.lvd];if(v)showCard(v,true)})})}
 
 try{$('lvPill').onclick=()=>lvList()}catch(e){}
+setTimeout(()=>goLoad(true),2500);setInterval(()=>{if(!document.hidden)goLoad()},120000);
+// ===== «Voy esta noche»: la gente dice a dónde piensa ir (sin nombres, 1 vez por móvil y local cada noche). El número solo se enseña desde 3 personas. =====
+const GO={top:new Map(),mine:new Set(),ok:true,t:0};const GO_MIN=3;
+async function goLoad(force){if(!SB||!GO.ok)return;if(!force&&Date.now()-GO.t<90000)return;GO.t=Date.now();
+  try{const r=await sbFetch('/rest/v1/rpc/kalean_going',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev_id:DEV})});
+    if(r&&Array.isArray(r.top)){GO.top=new Map(r.top.map(o=>[o.v,+o.n]));GO.mine=new Set(r.mine||[]);try{renderRadar()}catch(e){}try{const v=selected;if(v&&$('cgo')){$('cgo').outerHTML=goBtn(v);goBind(v)}}catch(e){}}}
+  catch(e){if(/^404/.test(e.message))GO.ok=false}}
+function goN(v){return GO.top.get(vid(v))||0}
+function goTop(){const L=[];GO.top.forEach((n,k)=>{if(n>=GO_MIN){const v=V.find(x=>vid(x)===k);if(v)L.push([v,n])}});return L.sort((a,b)=>b[1]-a[1])}
+function goTotal(){let t=0;GO.top.forEach(n=>t+=n);return t}
+function goBtn(v){if(!SB||!GO.ok||!isNow()||v.k==='sight')return '';const me=GO.mine.has(vid(v)),n=goN(v);
+  return `<div class="cgo" id="cgo"><button type="button" class="gob${me?' on':''}" id="gob">${me?'✓ Vas esta noche':'🙋 Voy esta noche'}</button><small>${n>=GO_MIN?`${n} personas van esta noche`:me?'Cuando seáis 3 se verá aquí cuánta gente va':'Dilo y ayuda a otros a decidir'}</small></div>`}
+function goBind(v){const b=$('gob');if(!b)return;b.onclick=async()=>{const k=vid(v),on=!GO.mine.has(k);b.disabled=true;
+  try{const r=await sbFetch('/rest/v1/rpc/kalean_going_set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev_id:DEV,v:k,voy:on})});
+    if(r&&r.ok===false){toast(r.err==='espera'?'Demasiados cambios esta noche':'No se ha podido guardar');b.disabled=false;return}
+    if(r&&Array.isArray(r.top)){GO.top=new Map(r.top.map(o=>[o.v,+o.n]));GO.mine=new Set(r.mine||[])}
+    track('ui',{n:on?'voy':'no_voy',v:v.n});toast(on?'¡Apuntado! Esta noche vas a '+v.n:'Quitado');
+  }catch(e){toast('Sin conexión. Prueba otra vez')}
+  const c=$('cgo');if(c){c.outerHTML=goBtn(v);goBind(v)}try{renderRadar()}catch(e){}}}
+function goLine(){if(!SB||!GO.ok||!isNow())return '';const T=goTop().slice(0,3);
+  return T.length?`<span class="gol">🙋 La gente va a: ${T.map(([v,n])=>`<button type="button" data-gov="${V.indexOf(v)}">${esc(v.n)} (${n})</button>`).join(' · ')} · <button type="button" data-goyo="1">¿Y tú?</button></span>`
+    :`<span class="gol">🙋 <button type="button" data-goyo="1">¿Sales esta noche? Di a dónde vas</button></span>`}
+
+function goYo(){try{document.querySelector('[data-t=buscar]').click()}catch(e){}toast('Busca el sitio y toca «🙋 Voy esta noche»');setTimeout(()=>{try{$('q').focus()}catch(e){}},300)}
 let RAD=[];function renderRadar(){const cur=[...document.querySelectorAll('#tabs button')].find(b=>b.getAttribute('aria-selected')==='true');RAD=radarCalc(HOUR,!playing&&cur&&cur.dataset.t==='radar');const live=isNow();const anyLive=RAD.some(e=>e.live);
   const nLive=isNow()?[...REPS.keys()].filter(k=>!k.startsWith('zona:')&&repsOf(k).length).length:0;
   const LV=nLive?V.map(v=>[v,liveInfo(v)]).filter(a=>a[1]).sort((a,b)=>b[1].last-a[1].last):[];
@@ -1586,7 +1620,7 @@ function goZone(n){const e=RAD.find(x=>x.z.n===n);if(!e||!scene3d)return;const l
 $('storyBtn').onclick=()=>dialog('Compartir en tus stories',`<div class="btns" style="flex-direction:column"><button class="pri" id="sbFm">📷 Hazte una foto con el marco de Kalean</button><button id="sbSt">📊 Imagen con el ambiente de las zonas</button><button data-close>Cancelar</button></div><p class="note">La foto no sale de tu móvil: el marco se pone aquí mismo.</p>`,close=>{$('sbFm').onclick=()=>{close();fotoMarco(null)};$('sbSt').onclick=()=>{close();storyImage(null)}});
 $('ttk').addEventListener('click',()=>track('share',{n:'tiktok'}));$('igk').addEventListener('click',()=>track('share',{n:'instagram'}));
 $('radar').addEventListener('click',e=>{const zr=e.target.closest('[data-zr]');if(zr){e.stopPropagation();zoneReport(zr.dataset.zr);return}const b=e.target.closest('[data-z]');if(b)goZone(b.dataset.z)});
-$('radarMini').addEventListener('click',e=>{if(e.target.closest('[data-lvall]')){lvList();return}const lvb=e.target.closest('[data-lv]');if(lvb){showCard(V[+lvb.dataset.lv],true);return}if(e.target.closest('[data-rmx]')){try{sessionStorage.setItem('k-rmx','1')}catch(_){}const rb=e.target.closest('#rmLive');if(rb)rb.remove();return}{const nbb=e.target.closest('#rmLive[data-nb]');if(nbb){const v=V[+nbb.dataset.nb];if(v){showCard(v,true);return}}}if(e.target.closest('#rmLive')){if(isNow()&&[...REPS.keys()].some(k=>!k.startsWith('zona:')&&repsOf(k).length)){setTab('radar');sheet('full')}else{setTab('radar');sheet('half')}return}const b=e.target.closest('[data-z]');if(b)goZone(b.dataset.z)});
+$('radarMini').addEventListener('click',e=>{if(e.target.closest('[data-lvall]')){lvList();return}{const g=e.target.closest('[data-gov]');if(g){const v=V[+g.dataset.gov];if(v)showCard(v,true);return}if(e.target.closest('[data-goyo]')){goYo();return}}const lvb=e.target.closest('[data-lv]');if(lvb){showCard(V[+lvb.dataset.lv],true);return}if(e.target.closest('[data-rmx]')){try{sessionStorage.setItem('k-rmx','1')}catch(_){}const rb=e.target.closest('#rmLive');if(rb)rb.remove();return}{const nbb=e.target.closest('#rmLive[data-nb]');if(nbb){const v=V[+nbb.dataset.nb];if(v){showCard(v,true);return}}}if(e.target.closest('#rmLive')){if(isNow()&&[...REPS.keys()].some(k=>!k.startsWith('zona:')&&repsOf(k).length)){setTab('radar');sheet('full')}else{setTab('radar');sheet('half')}return}const b=e.target.closest('[data-z]');if(b)goZone(b.dataset.z)});
 
 // ================= Recomendador y rutas v2 =================
 const STAY={pinchos:.5,cena:1.4,copas:1.1,disco:2,cafe:.7,compras:.6,sight:.35};const stayOf=v=>v.museum?.75:(STAY[v.sub||v.k]||.75);
@@ -2229,6 +2263,8 @@ async function build3D(){
     // texturas PBR reales (Poly Haven, CC0) en tex/: se cargan antes de construir la ciudad; si faltan, se usan las dibujadas
   try{localStorage.setItem('k-boot',Date.now())}catch(e){}
   const TXI={};let MOD=null;// La foto aérea siempre entra primero en versión ligera (el mapa sale antes); en modo completo, la de alta calidad llega después, por detrás
+  // En móviles la foto aérea grande no se carga: en su pantalla se ve casi igual y gasta unas 4 veces más memoria (era la causa de cierres en iPhone)
+  const ORTO_MOB=(()=>{try{return matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700}catch(e){return false}})();
   const ORTO_L=ZC?[['orto_global','orto_global'],['orto_centro','orto_centro']]:[['orto_global','orto_'+ZONA]];
   const ORTO_P=ULTRA?Promise.resolve():Promise.all(ORTO_L.map(([k,f])=>[k,f+'_s']).map(([key,f])=>new Promise(res=>{const im=new Image();im.onload=()=>{TXI[key]=im;res()};im.onerror=()=>res();setTimeout(res,60000);im.src='tex/'+f+'.jpg'})));await Promise.all([fetch('models.json?v=1').then(r=>r.ok?r.json():null).then(j=>{MOD=j}).catch(()=>{}),...[['asph',1],['cob',1],['pav',1],['roof',1],['flat',0],['pla',0],['pl4',0],['ston',0],['brk',0]].flatMap(([k,big])=>ULTRA?[[k+'_d',k+(big?'_ds':'_d')],[k+'_n',k+'_n']]:[[k+'_d',k+(big&&LITE?'_ds':'_d')],[k+'_n',k+'_n'],[k+'_r',k+'_r']]).map(([key,f])=>new Promise(res=>{const im=new Image();im.onload=()=>{TXI[key]=im;res()};im.onerror=()=>res();setTimeout(res,12000);im.src='tex/'+f+'.jpg'}))]);
   // modelos hechos en Blender (árboles y coches): geometría compacta con color por vértice
@@ -2824,7 +2860,7 @@ function tick(dt,time,inp){
      if(roofMats.includes(m)||capMats.includes(m))orto(m,25,170,.82);else if(isGround(m))orto(m,70,330,.9)})});if(!renderer.shadowMap.autoUpdate)renderer.shadowMap.needsUpdate=true};
   // Los materiales se preparan desde el principio con la foto «apagada» (así no se recompilan luego y el mapa no se congela); al llegar la foto solo se cambia la imagen
   try{applyOrto()}catch(e){console.warn(e)}
-  ORTO_P.then(()=>{if(!ORTO_T)return;let n=0;ORTO_L.forEach(([k])=>{const t=ORTO_T[k];if(t&&TXI[k]){t.image=TXI[k];t.needsUpdate=true;n++}});if(TXI.orto_global){OON.value=1;if(!renderer.shadowMap.autoUpdate)renderer.shadowMap.needsUpdate=true}if(!LITE)setTimeout(ortoHD,6000)});
+  ORTO_P.then(()=>{if(!ORTO_T)return;let n=0;ORTO_L.forEach(([k])=>{const t=ORTO_T[k];if(t&&TXI[k]){t.image=TXI[k];t.needsUpdate=true;n++}});if(TXI.orto_global){OON.value=1;if(!renderer.shadowMap.autoUpdate)renderer.shadowMap.needsUpdate=true}if(!LITE&&!ORTO_MOB)setTimeout(ortoHD,6000)});
   addEventListener('pointerdown',()=>{ortoLT=performance.now()},{passive:true,capture:true});addEventListener('wheel',()=>{ortoLT=performance.now()},{passive:true});
   // Foto aérea en alta calidad: solo en modo completo, con la pestaña visible, el mapa fluido y sin ahorro de datos ni conexión lenta
   function ortoHD(){try{const cn=navigator.connection||{};if(!ORTO_T||matchMedia('(pointer:coarse)').matches||innerWidth<900||cn.saveData||/2g|3g/.test(cn.effectiveType||''))return;

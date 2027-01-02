@@ -76,10 +76,12 @@ jobs:
         if: steps.llave.outputs.ok == 'si'
         run: npx --yes wrangler@4 deploy --message "GitHub ${GITHUB_SHA::7}"
 
-      - name: Comprobar que kalean.es responde
+      - name: Comprobar que la copia de Cloudflare responde
         if: steps.llave.outputs.ok == 'si'
         run: |
           sleep 10
-          code=$(curl -s -o /dev/null -w '%{http_code}' https://kalean.es/)
-          echo "kalean.es → $code"
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://shiny-wind-0ec5.kalean-app.workers.dev/)
+          echo "Cloudflare (copia) → $code"
           [ "$code" = "200" ]
+          # kalean.es se sirve desde GitHub Pages desde el 2 ene 2027 (los bloqueos del fútbol no afectan a GitHub)
+          echo "kalean.es → $(curl -s -o /dev/null -w '%{http_code}' https://kalean.es/ || echo sin-respuesta)" || true
